@@ -439,7 +439,18 @@ if (error) {
   throw error;
 }
 
-console.log("Lançamentos encontrados na nuvem:", lancamentos);
+movimentacoes = (lancamentos || []).map(m => ({
+  id: m.id,
+  descricao: m.description,
+  valor: Number(m.amount),
+  tipo: m.kind === "income" ? "receita" : "despesa",
+  categoria: "",
+  responsavel: "",
+  data: m.transaction_date
+}));
+
+localStorage.setItem(chave, JSON.stringify(movimentacoes));
+atualizar();
 
       const sair = document.createElement("button");
       sair.textContent = "Sair da conta";
