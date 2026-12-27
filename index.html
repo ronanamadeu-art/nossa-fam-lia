@@ -14,7 +14,7 @@ header p{margin:7px 0 0;color:#d5e8dc}
 main{padding:18px;max-width:650px;margin:auto}
 .card{background:white;padding:18px;border-radius:16px;margin-bottom:15px;box-shadow:0 3px 12px #183b2b12}
 .label{font-size:13px;color:#687b70}
-.valor{font-size:27px;font-weight:bold;margin-top:8px}
+.valor{font-size:25px;font-weight:bold;margin-top:8px}
 .resumo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .verde{color:#16804b}.vermelho{color:#c43d3d}
 h2{font-size:18px;margin:0 0 15px}
@@ -33,19 +33,25 @@ button{width:100%;padding:14px;background:#174b35;color:white;border:0;border-ra
 
 <main>
 <div class="card">
-<div class="label">Saldo disponível</div>
+<div class="label">Saldo do mês</div>
 <div class="valor" id="saldo">R$ 0,00</div>
 </div>
 
 <div class="resumo">
 <div class="card">
-<div class="label">Receitas</div>
+<div class="label">Receitas do mês</div>
 <div class="valor verde" id="receitas">R$ 0,00</div>
 </div>
 <div class="card">
-<div class="label">Despesas</div>
+<div class="label">Despesas do mês</div>
 <div class="valor vermelho" id="despesas">R$ 0,00</div>
 </div>
+</div>
+
+<div class="card">
+<h2>Consultar mês</h2>
+<label>Mês de referência</label>
+<input type="month" id="mes">
 </div>
 
 <div class="card">
@@ -92,8 +98,8 @@ button{width:100%;padding:14px;background:#174b35;color:white;border:0;border-ra
 </div>
 
 <div class="card">
-<h2>Movimentações</h2>
-<div id="lista" class="vazio">Nenhuma movimentação ainda.</div>
+<h2>Movimentações do mês</h2>
+<div id="lista" class="vazio">Nenhuma movimentação neste mês.</div>
 </div>
 </main>
 
@@ -105,12 +111,26 @@ const dinheiro = valor => valor.toLocaleString("pt-BR", {
   style:"currency", currency:"BRL"
 });
 
+const hoje = new Date();
+const mesAtual = hoje.getFullYear() + "-" +
+  String(hoje.getMonth()+1).padStart(2,"0");
+
+document.getElementById("mes").value = mesAtual;
+document.getElementById("data").value =
+  new Date().toLocaleDateString("en-CA");
+
 function atualizar(){
-  const receitas = movimentacoes
+  const mes = document.getElementById("mes").value;
+
+  const filtradas = movimentacoes.filter(m =>
+    m.data && m.data.startsWith(mes)
+  );
+
+  const receitas = filtradas
     .filter(m => m.tipo === "receita")
     .reduce((s,m) => s + m.valor, 0);
 
-  const despesas = movimentacoes
+  const despesas = filtradas
     .filter(m => m.tipo === "despesa")
     .reduce((s,m) => s + m.valor, 0);
 
@@ -121,15 +141,15 @@ function atualizar(){
   const lista = document.getElementById("lista");
   lista.innerHTML = "";
 
-  if(!movimentacoes.length){
+  if(!filtradas.length){
     lista.className = "vazio";
-    lista.textContent = "Nenhuma movimentação ainda.";
+    lista.textContent = "Nenhuma movimentação neste mês.";
     return;
   }
 
   lista.className = "";
 
-  [...movimentacoes].reverse().forEach(m => {
+  [...filtradas].reverse().forEach(m => {
     const item = document.createElement("div");
     item.className = "movimento";
 
@@ -154,8 +174,7 @@ function atualizar(){
   });
 }
 
-document.getElementById("data").value =
-  new Date().toLocaleDateString("en-CA");
+document.getElementById("mes").addEventListener("change", atualizar);
 
 document.getElementById("formulario").addEventListener("submit", function(e){
   e.preventDefault();
@@ -172,10 +191,7 @@ document.getElementById("formulario").addEventListener("submit", function(e){
     return;
   }
 
-  movimentacoes.push({
-    descricao, valor, tipo, categoria, responsavel, data
-  });
-
+  movimentacoes.push({descricao, valor, tipo, categoria, responsavel, data});
   localStorage.setItem(chave, JSON.stringify(movimentacoes));
 
   this.reset();
@@ -189,4 +205,3 @@ atualizar();
 </script>
 </body>
 </html>
-
