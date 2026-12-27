@@ -23,6 +23,11 @@ button{width:100%;padding:14px;background:#174b35;color:white;border:0;border-ra
 .movimento{padding:12px 0;border-bottom:1px solid #edf0ed;display:flex;justify-content:space-between;gap:10px}
 .movimento small{display:block;color:#78877e;margin-top:5px}
 .vazio{text-align:center;color:#87938b;padding:15px}
+.relatorio-item{margin:16px 0}
+.relatorio-topo{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:7px}
+.barra{height:10px;background:#e8eee9;border-radius:20px;overflow:hidden}
+.progresso{height:100%;background:#268454;border-radius:20px}
+.percentual{font-size:12px;color:#78877e;margin-top:5px}
 </style>
 </head>
 <body>
@@ -52,6 +57,11 @@ button{width:100%;padding:14px;background:#174b35;color:white;border:0;border-ra
 <h2>Consultar mês</h2>
 <label>Mês de referência</label>
 <input type="month" id="mes">
+</div>
+
+<div class="card">
+<h2>Despesas por categoria</h2>
+<div id="relatorio" class="vazio">Nenhuma despesa neste mês.</div>
 </div>
 
 <div class="card">
@@ -128,15 +138,69 @@ function atualizar(){
 
   const receitas = filtradas
     .filter(m => m.tipo === "receita")
-    .reduce((s,m) => s + m.valor, 0);
+    .reduce((s,m) => s + Number(m.valor), 0);
 
   const despesas = filtradas
     .filter(m => m.tipo === "despesa")
-    .reduce((s,m) => s + m.valor, 0);
+    .reduce((s,m) => s + Number(m.valor), 0);
 
   document.getElementById("saldo").textContent = dinheiro(receitas-despesas);
   document.getElementById("receitas").textContent = dinheiro(receitas);
   document.getElementById("despesas").textContent = dinheiro(despesas);
+
+  const grupos = {};
+
+  filtradas.filter(m => m.tipo === "despesa").forEach(m => {
+    const categoria = m.categoria || "Sem categoria";
+    grupos[categoria] = (grupos[categoria] || 0) + Number(m.valor);
+  });
+
+  const relatorio = document.getElementById("relatorio");
+  relatorio.innerHTML = "";
+
+  const categorias = Object.entries(grupos)
+    .sort((a,b) => b[1] - a[1]);
+
+  if(!categorias.length){
+    relatorio.className = "vazio";
+    relatorio.textContent = "Nenhuma despesa neste mês.";
+  } else {
+    relatorio.className = "";
+
+    categorias.forEach(([nome,valor]) => {
+      const percentual = despesas > 0 ? valor/despesas*100 : 0;
+
+      const item = document.createElement("div");
+      item.className = "relatorio-item";
+
+      const topo = document.createElement("div");
+      topo.className = "relatorio-topo";
+
+      const titulo = document.createElement("strong");
+      titulo.textContent = nome;
+
+      const total = document.createElement("strong");
+      total.textContent = dinheiro(valor);
+
+      topo.append(titulo,total);
+
+      const barra = document.createElement("div");
+      barra.className = "barra";
+
+      const progresso = document.createElement("div");
+      progresso.className = "progresso";
+      progresso.style.width = percentual + "%";
+
+      barra.appendChild(progresso);
+
+      const legenda = document.createElement("div");
+      legenda.className = "percentual";
+      legenda.textContent = percentual.toFixed(1).replace(".",",") + "% das despesas";
+
+      item.append(topo,barra,legenda);
+      relatorio.appendChild(item);
+    });
+  }
 
   const lista = document.getElementById("lista");
   lista.innerHTML = "";
@@ -163,13 +227,13 @@ function atualizar(){
       (m.responsavel || "Não informado") + " • " +
       m.data.split("-").reverse().join("/");
 
-    info.append(nome, detalhes);
+    info.append(nome,detalhes);
 
     const valor = document.createElement("strong");
-    valor.textContent = (m.tipo === "receita" ? "+ " : "- ") + dinheiro(m.valor);
+    valor.textContent = (m.tipo === "receita" ? "+ " : "- ") + dinheiro(Number(m.valor));
     valor.className = m.tipo === "receita" ? "verde" : "vermelho";
 
-    item.append(info, valor);
+    item.append(info,valor);
     lista.appendChild(item);
   });
 }
@@ -191,8 +255,8 @@ document.getElementById("formulario").addEventListener("submit", function(e){
     return;
   }
 
-  movimentacoes.push({descricao, valor, tipo, categoria, responsavel, data});
-  localStorage.setItem(chave, JSON.stringify(movimentacoes));
+  movimentacoes.push({descricao,valor,tipo,categoria,responsavel,data});
+  localStorage.setItem(chave,JSON.stringify(movimentacoes));
 
   this.reset();
   document.getElementById("data").value =
