@@ -19,8 +19,9 @@ main{padding:18px;max-width:650px;margin:auto}
 .verde{color:#16804b}.vermelho{color:#c43d3d}
 h2{font-size:18px;margin:0 0 15px}
 input,select{width:100%;padding:13px;margin:7px 0 13px;border:1px solid #d5ded7;border-radius:9px;font-size:15px;background:white}
-button{width:100%;padding:14px;background:#174b35;color:white;border:0;border-radius:10px;font-size:16px;font-weight:bold}
-.movimento{padding:12px 0;border-bottom:1px solid #edf0ed;display:flex;justify-content:space-between;gap:10px}
+button{padding:12px;background:#174b35;color:white;border:0;border-radius:9px;font-size:14px;font-weight:bold}
+.botao-excluir{background:#fbe9e9;color:#b52e2e;padding:9px 11px;margin-top:8px}
+.movimento{padding:13px 0;border-bottom:1px solid #edf0ed;display:flex;justify-content:space-between;gap:10px;align-items:center}
 .movimento small{display:block;color:#78877e;margin-top:5px}
 .vazio{text-align:center;color:#87938b;padding:15px}
 .relatorio-item{margin:16px 0}
@@ -62,6 +63,11 @@ button{width:100%;padding:14px;background:#174b35;color:white;border:0;border-ra
 <div class="card">
 <h2>Despesas por categoria</h2>
 <div id="relatorio" class="vazio">Nenhuma despesa neste mês.</div>
+</div>
+
+<div class="card">
+<h2>Despesas por integrante</h2>
+<div id="relatorioPessoas" class="vazio">Nenhuma despesa neste mês.</div>
 </div>
 
 <div class="card">
@@ -117,7 +123,7 @@ button{width:100%;padding:14px;background:#174b35;color:white;border:0;border-ra
 const chave = "nossaFamiliaMovimentacoes";
 let movimentacoes = JSON.parse(localStorage.getItem(chave) || "[]");
 
-const dinheiro = valor => valor.toLocaleString("pt-BR", {
+const dinheiro = valor => Number(valor).toLocaleString("pt-BR", {
   style:"currency", currency:"BRL"
 });
 
@@ -128,6 +134,56 @@ const mesAtual = hoje.getFullYear() + "-" +
 document.getElementById("mes").value = mesAtual;
 document.getElementById("data").value =
   new Date().toLocaleDateString("en-CA");
+
+function criarRelatorio(elemento, grupos, total, cor="#268454"){
+  elemento.innerHTML = "";
+
+  const categorias = Object.entries(grupos)
+    .sort((a,b) => b[1] - a[1]);
+
+  if(!categorias.length){
+    elemento.className = "vazio";
+    elemento.textContent = "Nenhum registro neste mês.";
+    return;
+  }
+
+  elemento.className = "";
+
+  categorias.forEach(([nome,valor]) => {
+    const percentual = total > 0 ? valor/total*100 : 0;
+
+    const item = document.createElement("div");
+    item.className = "relatorio-item";
+
+    const topo = document.createElement("div");
+    topo.className = "relatorio-topo";
+
+    const titulo = document.createElement("strong");
+    titulo.textContent = nome;
+
+    const valorTexto = document.createElement("strong");
+    valorTexto.textContent = dinheiro(valor);
+
+    topo.append(titulo,valorTexto);
+
+    const barra = document.createElement("div");
+    barra.className = "barra";
+
+    const progresso = document.createElement("div");
+    progresso.className = "progresso";
+    progresso.style.width = percentual + "%";
+    progresso.style.background = cor;
+
+    barra.appendChild(progresso);
+
+    const legenda = document.createElement("div");
+    legenda.className = "percentual";
+    legenda.textContent = percentual.toFixed(1).replace(".",",") + "% das despesas";
+
+    item.append(topo,barra,legenda);
+    elemento.appendChild(item);
+  });
+}
 
 function atualizar(){
   const mes = document.getElementById("mes").value;
@@ -148,59 +204,29 @@ function atualizar(){
   document.getElementById("receitas").textContent = dinheiro(receitas);
   document.getElementById("despesas").textContent = dinheiro(despesas);
 
-  const grupos = {};
+  const gruposCategoria = {};
+  const gruposPessoa = {};
 
   filtradas.filter(m => m.tipo === "despesa").forEach(m => {
     const categoria = m.categoria || "Sem categoria";
-    grupos[categoria] = (grupos[categoria] || 0) + Number(m.valor);
+    const pessoa = m.responsavel || "Não informado";
+
+    gruposCategoria[categoria] =
+      (gruposCategoria[categoria] || 0) + Number(m.valor);
+
+    gruposPessoa[pessoa] =
+      (gruposPessoa[pessoa] || 0) + Number(m.valor);
   });
 
-  const relatorio = document.getElementById("relatorio");
-  relatorio.innerHTML = "";
+  criarRelatorio(
+    document.getElementById("relatorio"),
+    gruposCategoria, despesas
+  );
 
-  const categorias = Object.entries(grupos)
-    .sort((a,b) => b[1] - a[1]);
-
-  if(!categorias.length){
-    relatorio.className = "vazio";
-    relatorio.textContent = "Nenhuma despesa neste mês.";
-  } else {
-    relatorio.className = "";
-
-    categorias.forEach(([nome,valor]) => {
-      const percentual = despesas > 0 ? valor/despesas*100 : 0;
-
-      const item = document.createElement("div");
-      item.className = "relatorio-item";
-
-      const topo = document.createElement("div");
-      topo.className = "relatorio-topo";
-
-      const titulo = document.createElement("strong");
-      titulo.textContent = nome;
-
-      const total = document.createElement("strong");
-      total.textContent = dinheiro(valor);
-
-      topo.append(titulo,total);
-
-      const barra = document.createElement("div");
-      barra.className = "barra";
-
-      const progresso = document.createElement("div");
-      progresso.className = "progresso";
-      progresso.style.width = percentual + "%";
-
-      barra.appendChild(progresso);
-
-      const legenda = document.createElement("div");
-      legenda.className = "percentual";
-      legenda.textContent = percentual.toFixed(1).replace(".",",") + "% das despesas";
-
-      item.append(topo,barra,legenda);
-      relatorio.appendChild(item);
-    });
-  }
+  criarRelatorio(
+    document.getElementById("relatorioPessoas"),
+    gruposPessoa, despesas, "#3976a5"
+  );
 
   const lista = document.getElementById("lista");
   lista.innerHTML = "";
@@ -213,7 +239,7 @@ function atualizar(){
 
   lista.className = "";
 
-  [...filtradas].reverse().forEach(m => {
+  filtradas.forEach(m => {
     const item = document.createElement("div");
     item.className = "movimento";
 
@@ -227,20 +253,39 @@ function atualizar(){
       (m.responsavel || "Não informado") + " • " +
       m.data.split("-").reverse().join("/");
 
-    info.append(nome,detalhes);
-
     const valor = document.createElement("strong");
-    valor.textContent = (m.tipo === "receita" ? "+ " : "- ") + dinheiro(Number(m.valor));
+    valor.textContent = (m.tipo === "receita" ? "+ " : "- ") +
+      dinheiro(m.valor);
     valor.className = m.tipo === "receita" ? "verde" : "vermelho";
 
-    item.append(info,valor);
+    const excluir = document.createElement("button");
+    excluir.type = "button";
+    excluir.className = "botao-excluir";
+    excluir.textContent = "Excluir";
+
+    excluir.addEventListener("click", () => {
+      if(!confirm("Deseja realmente excluir esta movimentação?")) return;
+
+      const indice = movimentacoes.indexOf(m);
+      if(indice !== -1){
+        movimentacoes.splice(indice,1);
+        localStorage.setItem(chave,JSON.stringify(movimentacoes));
+        atualizar();
+      }
+    });
+
+    info.append(nome,detalhes,document.createElement("br"),excluir);
+    const lado = document.createElement("div");
+    lado.append(valor);
+
+    item.append(info,lado);
     lista.appendChild(item);
   });
 }
 
-document.getElementById("mes").addEventListener("change", atualizar);
+document.getElementById("mes").addEventListener("change",atualizar);
 
-document.getElementById("formulario").addEventListener("submit", function(e){
+document.getElementById("formulario").addEventListener("submit",function(e){
   e.preventDefault();
 
   const descricao = document.getElementById("descricao").value.trim();
