@@ -312,5 +312,173 @@ document.getElementById("formulario").addEventListener("submit",function(e){
 
 atualizar();
 </script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(async function () {
+  const SUPABASE_URL = "https://otffjucemzgmfgasztvh.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_Q4qCgByiHSCRLdQuki_jyw_bfxFGnao";
+
+  const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+
+  const categoriasPadrao = [
+    ["Salário","income","#16A34A","wallet"],
+    ["Renda extra","income","#16A34A","plus-circle"],
+    ["Alimentação","expense","#E59A35","utensils"],
+    ["Moradia","expense","#64748B","home"],
+    ["Transporte","expense","#3B82F6","car"],
+    ["Saúde","expense","#EF4444","heart"],
+    ["Educação","expense","#8B5CF6","book"],
+    ["Lazer","expense","#EC4899","smile"],
+    ["Contas","expense","#64748B","file-text"],
+    ["Compras","expense","#D97706","shopping-bag"],
+    ["Outros","expense","#6B7280","circle"]
+  ];
+
+  const tela = document.createElement("div");
+  tela.id = "acessoFamilia";
+  tela.style.cssText = `
+    position:fixed;inset:0;z-index:99999;
+    background:#f3f6f2;display:flex;
+    align-items:center;justify-content:center;
+    padding:20px;font-family:Arial,sans-serif;
+  `;
+
+  tela.innerHTML = `
+    <div style="background:white;padding:25px;border-radius:18px;
+    width:100%;max-width:390px;box-shadow:0 4px 20px #0001">
+      <h2 style="color:#174b35;margin-top:0">Nossa Família</h2>
+      <p style="color:#687b70">Entre para acessar o controle financeiro familiar.</p>
+      <form id="formAcesso">
+        <label>E-mail</label>
+        <input id="emailAcesso" type="email" required
+          autocomplete="email"
+          style="width:100%;padding:13px;margin:8px 0 15px;
+          border:1px solid #d5ded7;border-radius:9px">
+        <label>Senha</label>
+        <input id="senhaAcesso" type="password" required
+          autocomplete="current-password"
+          style="width:100%;padding:13px;margin:8px 0 15px;
+          border:1px solid #d5ded7;border-radius:9px">
+        <button id="entrarAcesso" type="submit"
+          style="width:100%;padding:14px;background:#174b35;
+          color:white;border:0;border-radius:9px;font-weight:bold">
+          Entrar
+        </button>
+      </form>
+      <p id="mensagemAcesso" style="font-size:13px;color:#b52e2e"></p>
+    </div>
+  `;
+
+  document.body.appendChild(tela);
+
+  async function prepararFamilia(user) {
+    let { data: membros, error } = await db
+      .from("family_members")
+      .select("family_id, role")
+      .eq("user_id", user.id);
+
+    if (error) throw error;
+
+    let familyId;
+
+    if (membros && membros.length) {
+      familyId = membros[0].family_id;
+    } else {
+      const resultado = await db.rpc("create_family");
+      if (resultado.error) throw resultado.error;
+      familyId = resultado.data;
+    }
+
+    const consulta = await db
+      .from("categories")
+      .select("name, kind")
+      .eq("family_id", familyId);
+
+    if (consulta.error) throw consulta.error;
+
+    const existentes = consulta.data || [];
+
+    const faltantes = categoriasPadrao
+      .filter(c => !existentes.some(
+        e => e.name === c[0] && e.kind === c[1]
+      ))
+      .map(c => ({
+        family_id: familyId,
+        name: c[0],
+        kind: c[1],
+        color: c[2],
+        icon: c[3],
+        is_default: true
+      }));
+
+    if (faltantes.length) {
+      const insercao = await db.from("categories").insert(faltantes);
+      if (insercao.error) throw insercao.error;
+    }
+
+    return familyId;
+  }
+
+  async function mostrarAplicativo(user) {
+    try {
+      await prepararFamilia(user);
+      tela.remove();
+
+      const sair = document.createElement("button");
+      sair.textContent = "Sair da conta";
+      sair.style.cssText =
+        "position:fixed;right:12px;top:12px;z-index:9999;" +
+        "background:#174b35;color:white;padding:9px;border:0;border-radius:8px";
+      sair.onclick = async () => {
+        await db.auth.signOut();
+        location.reload();
+      };
+      document.body.appendChild(sair);
+
+    } catch (erro) {
+      document.getElementById("mensagemAcesso").textContent =
+        "Não foi possível preparar sua família: " + erro.message;
+      tela.style.display = "flex";
+    }
+  }
+
+  document.getElementById("formAcesso").addEventListener(
+    "submit", async function(e) {
+      e.preventDefault();
+
+      const botao = document.getElementById("entrarAcesso");
+      const mensagem = document.getElementById("mensagemAcesso");
+
+      botao.disabled = true;
+      botao.textContent = "Entrando...";
+      mensagem.textContent = "";
+
+      const { data, error } = await db.auth.signInWithPassword({
+        email: document.getElementById("emailAcesso").value.trim(),
+        password: document.getElementById("senhaAcesso").value
+      });
+
+      if (error) {
+        mensagem.textContent = "Não foi possível entrar: " + error.message;
+        botao.disabled = false;
+        botao.textContent = "Entrar";
+        return;
+      }
+
+      await mostrarAplicativo(data.user);
+    }
+  );
+
+  const { data } = await db.auth.getSession();
+
+  if (data.session) {
+    await mostrarAplicativo(data.session.user);
+  }
+})();
+</script>
 </body>
 </html>
