@@ -3,7 +3,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nossa Família</title>
 <style>
 *{box-sizing:border-box}
@@ -27,7 +27,7 @@ button{width:100%;padding:14px;background:#174b35;color:white;border:0;border-ra
 </head>
 <body>
 <header>
-<h1> Nossa Família </h1>
+<h1>Nossa Família</h1>
 <p>Controle financeiro familiar</p>
 </header>
 
@@ -59,6 +59,27 @@ button{width:100%;padding:14px;background:#174b35;color:white;border:0;border-ra
 
 <label>Descrição</label>
 <input id="descricao" placeholder="Ex.: Salário, mercado..." required>
+
+<label>Categoria</label>
+<select id="categoria" required>
+<option value="Salário">Salário</option>
+<option value="Renda extra">Renda extra</option>
+<option value="Alimentação">Alimentação</option>
+<option value="Moradia">Moradia</option>
+<option value="Transporte">Transporte</option>
+<option value="Saúde">Saúde</option>
+<option value="Educação">Educação</option>
+<option value="Lazer">Lazer</option>
+<option value="Contas">Contas</option>
+<option value="Compras">Compras</option>
+<option value="Outros">Outros</option>
+</select>
+
+<label>Responsável</label>
+<select id="responsavel" required>
+<option value="Ronan">Ronan</option>
+<option value="Esposa">Esposa</option>
+</select>
 
 <label>Valor (R$)</label>
 <input id="valor" type="number" min="0.01" step="0.01" placeholder="0,00" required>
@@ -98,6 +119,7 @@ function atualizar(){
   document.getElementById("despesas").textContent = dinheiro(despesas);
 
   const lista = document.getElementById("lista");
+  lista.innerHTML = "";
 
   if(!movimentacoes.length){
     lista.className = "vazio";
@@ -106,9 +128,8 @@ function atualizar(){
   }
 
   lista.className = "";
-  lista.innerHTML = "";
 
-  [...movimentacoes].reverse().forEach((m, indice) => {
+  [...movimentacoes].reverse().forEach(m => {
     const item = document.createElement("div");
     item.className = "movimento";
 
@@ -116,10 +137,13 @@ function atualizar(){
     const nome = document.createElement("strong");
     nome.textContent = m.descricao;
 
-    const data = document.createElement("small");
-    data.textContent = m.data.split("-").reverse().join("/");
+    const detalhes = document.createElement("small");
+    detalhes.textContent =
+      (m.categoria || "Sem categoria") + " • " +
+      (m.responsavel || "Não informado") + " • " +
+      m.data.split("-").reverse().join("/");
 
-    info.append(nome, data);
+    info.append(nome, detalhes);
 
     const valor = document.createElement("strong");
     valor.textContent = (m.tipo === "receita" ? "+ " : "- ") + dinheiro(m.valor);
@@ -139,6 +163,8 @@ document.getElementById("formulario").addEventListener("submit", function(e){
   const descricao = document.getElementById("descricao").value.trim();
   const valor = Number(document.getElementById("valor").value);
   const tipo = document.getElementById("tipo").value;
+  const categoria = document.getElementById("categoria").value;
+  const responsavel = document.getElementById("responsavel").value;
   const data = document.getElementById("data").value;
 
   if(!descricao || !Number.isFinite(valor) || valor <= 0 || !data){
@@ -146,7 +172,10 @@ document.getElementById("formulario").addEventListener("submit", function(e){
     return;
   }
 
-  movimentacoes.push({descricao, valor, tipo, data});
+  movimentacoes.push({
+    descricao, valor, tipo, categoria, responsavel, data
+  });
+
   localStorage.setItem(chave, JSON.stringify(movimentacoes));
 
   this.reset();
@@ -160,3 +189,4 @@ atualizar();
 </script>
 </body>
 </html>
+
