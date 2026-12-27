@@ -1,1 +1,91 @@
 
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#174c35">
+<title>Nossa Família</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f2;color:#183b2b;font-family:Arial,sans-serif}
+.app{max-width:480px;margin:auto;padding:25px 20px 100px}
+header{display:flex;justify-content:space-between;align-items:center}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{background:#174c35;color:white;padding:13px 16px;border-radius:13px;font-size:22px;font-weight:bold}
+h1{font-size:19px;margin:0}
+.subtitle{color:#829087;font-size:12px;margin-top:5px}
+.avatar{background:#dce9df;border-radius:50%;padding:12px;font-weight:bold}
+.welcome{margin:35px 0 22px}
+.welcome p{color:#829087}
+.welcome h2{font-size:25px;line-height:1.3}
+.balance{background:#174c35;color:white;padding:25px;border-radius:22px}
+.balance p{color:#d0e0d5;font-size:14px}
+.balance h2{font-size:34px;margin:15px 0}
+.balance small{color:#d0e0d5}
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0 30px}
+.card{background:white;padding:18px 14px;border-radius:16px}
+.card p{font-size:13px;color:#829087}
+.card strong{font-size:18px}
+section h3{font-size:18px}
+.empty{background:white;padding:30px 15px;text-align:center;border-radius:18px}
+.empty p{font-weight:bold}
+.empty small{color:#829087}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:white;display:flex;justify-content:space-around;padding:15px 4px;border-top:1px solid #e6ece6}
+nav a{text-decoration:none;color:#174c35;text-align:center;font-size:20px}
+nav small{display:block;font-size:10px;margin-top:5px}
+</style>
+</head>
+<body>
+<main class="app">
+<header>
+<div class="brand">
+<div class="logo">N</div>
+<div>
+<h1>Nossa Família</h1>
+<div class="subtitle">Controle financeiro familiar</div>
+</div>
+</div>
+<div class="avatar">R</div>
+</header>
+
+<div class="welcome">
+<p>Bem-vindo de volta!</p>
+<h2>Vamos cuidar das<br>finanças da família.</h2>
+</div>
+
+<div class="balance">
+<p>Saldo disponível</p>
+<h2>R$ 0,00</h2>
+<small>Resumo financeiro familiar</small>
+</div>
+
+<div class="summary">
+<div class="card">
+<p>↗ Receitas</p>
+<strong>R$ 0,00</strong>
+</div>
+<div class="card">
+<p>↘ Despesas</p>
+<strong>R$ 0,00</strong>
+</div>
+</div>
+
+<section>
+<h3>Movimentações</h3>
+<div class="empty">
+<p>Nenhuma movimentação ainda</p>
+<small>Suas receitas e despesas aparecerão aqui.</small>
+</div>
+</section>
+</main>
+
+<nav>
+<a href="#">⌂<small>Início</small></a>
+<a href="#">⇄<small>Lançamentos</small></a>
+<a href="#">▣<small>Cartões</small></a>
+<a href="#">▤<small>Relatórios</small></a>
+</nav>
+</body>
+</html>
+
