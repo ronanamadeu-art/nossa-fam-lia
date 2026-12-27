@@ -425,7 +425,10 @@ atualizar();
 
   async function mostrarAplicativo(user) {
     try {
-      await prepararFamilia(user);
+      const familyId = await prepararFamilia(user);
+
+window.db = db;
+window.familyId = familyId;
       tela.remove();
       const { data: lancamentos, error } = await db
   .from("transactions")
