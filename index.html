@@ -427,6 +427,16 @@ atualizar();
     try {
       await prepararFamilia(user);
       tela.remove();
+      const { data: lancamentos, error } = await db
+  .from("transactions")
+  .select("*")
+  .order("transaction_date", { ascending: false });
+
+if (error) {
+  throw error;
+}
+
+console.log("Lançamentos encontrados na nuvem:", lancamentos);
 
       const sair = document.createElement("button");
       sair.textContent = "Sair da conta";
