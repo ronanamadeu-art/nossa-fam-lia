@@ -667,10 +667,12 @@ function selecionarAba(botao, aba) {
   const inicio = document.getElementById('painelInicio');
   let movimentos = document.getElementById('telaMovimentos');
   let contas = document.getElementById('telaContas');
+  let cartoes = document.getElementById('telaCartoes');
 
   if (inicio) inicio.style.display = 'none';
   if (movimentos) movimentos.style.display = 'none';
   if (contas) contas.style.display = 'none';
+  if (cartoes) cartoes.style.display = 'none';
 
   if (aba === 'inicio') {
     if (inicio) inicio.style.display = 'block';
@@ -682,18 +684,15 @@ function selecionarAba(botao, aba) {
       movimentos = document.createElement('div');
       movimentos.id = 'telaMovimentos';
       movimentos.style.padding = '20px';
-
       movimentos.innerHTML = `
         <h2>Movimentações</h2>
         <p>Receitas e despesas da família</p>
         <div id="listaMovimentos"></div>
       `;
-
       document.querySelector('main').after(movimentos);
     }
 
     movimentos.style.display = 'block';
-
     const lista = document.getElementById('listaMovimentos');
     lista.innerHTML = '';
 
@@ -713,7 +712,6 @@ function selecionarAba(botao, aba) {
       linha.append(descricao, valor, tipo);
       lista.appendChild(linha);
     });
-
     return;
   }
 
@@ -722,31 +720,70 @@ function selecionarAba(botao, aba) {
       contas = document.createElement('div');
       contas.id = 'telaContas';
       contas.style.padding = '20px';
-
       contas.innerHTML = `
         <h2>Contas da família</h2>
         <p>Organize seus compromissos financeiros.</p>
-
         <div class="card">
           <h3>Contas a pagar</h3>
           <p>Espaço para acompanhar suas despesas.</p>
         </div>
-
         <div class="card">
           <h3>Próximos vencimentos</h3>
           <p>Em breve, seus vencimentos aparecerão aqui.</p>
         </div>
-
         <div class="card">
           <h3>Contas recorrentes</h3>
           <p>Espaço para organizar despesas mensais.</p>
         </div>
       `;
-
       document.querySelector('main').after(contas);
     }
-
     contas.style.display = 'block';
+    return;
+  }
+
+  if (aba === 'cartoes') {
+    if (!cartoes) {
+      cartoes = document.createElement('div');
+      cartoes.id = 'telaCartoes';
+      cartoes.style.padding = '20px';
+
+      cartoes.innerHTML = `
+        <h2>Cartões de crédito</h2>
+        <p>Controle os cartões da família em um só lugar.</p>
+
+        <div class="card">
+          <h3>Limite total</h3>
+          <div class="valor">A configurar</div>
+          <p>Veja aqui a soma dos limites dos cartões.</p>
+        </div>
+
+        <div class="card">
+          <h3>Limite disponível</h3>
+          <div class="valor">A configurar</div>
+          <p>Acompanhe quanto ainda pode utilizar.</p>
+        </div>
+
+        <div class="card">
+          <h3>Faturas abertas</h3>
+          <p>As faturas aparecerão aqui.</p>
+        </div>
+
+        <div class="card">
+          <h3>Próximos vencimentos</h3>
+          <p>Consulte as datas de pagamento.</p>
+        </div>
+
+        <div class="card">
+          <h3>Compras parceladas</h3>
+          <p>Acompanhe suas parcelas futuras.</p>
+        </div>
+      `;
+
+      document.querySelector('main').after(cartoes);
+    }
+
+    cartoes.style.display = 'block';
     return;
   }
 
