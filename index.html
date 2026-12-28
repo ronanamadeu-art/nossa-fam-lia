@@ -842,6 +842,60 @@ console.log("Erro de sessão:", error);
 if (data.session) {
   await mostrarAplicativo(data.session.user);
 }
+  
+  // =====================================
+  // MÓDULO DE CONTAS RECORRENTES
+  // =====================================
+
+  window.carregarContas = async function() {
+    const { data, error } = await db
+      .from("recurring_bills")
+      .select("*")
+      .eq("family_id", window.familyId)
+      .order("due_day", { ascending: true });
+
+    if (error) throw error;
+
+    return data || [];
+  };
+
+  window.cadastrarConta = async function(conta) {
+    const { data, error } = await db
+      .from("recurring_bills")
+      .insert({
+        family_id: window.familyId,
+        created_by: window.userId,
+        category_id: conta.category_id || null,
+        description: conta.description,
+        amount: Number(conta.amount),
+        due_day: Number(conta.due_day),
+        frequency: conta.frequency,
+        start_date: conta.start_date,
+        end_date: conta.end_date || null,
+        active: true
+      })
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    return data;
+  };
+
+  window.alterarSituacaoConta = async function(id, ativa) {
+    const { data, error } = await db
+      .from("recurring_bills")
+      .update({ active: ativa })
+      .eq("id", id)
+      .eq("family_id", window.familyId)
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    return data;
+  };
+
 })();
 </script>
   
