@@ -658,62 +658,31 @@ body {
 
 <script>
 
+
 function selecionarAba(botao, aba) {
   document.querySelectorAll('#menuInferior button')
     .forEach(b => b.classList.remove('ativo'));
 
   botao.classList.add('ativo');
 
+  const inicio = document.getElementById('painelInicio');
+  const movimentos = document.getElementById('telaMovimentos');
+
+  if (inicio) inicio.style.display = 'none';
+  if (movimentos) movimentos.style.display = 'none';
+
   if (aba === 'inicio') {
-    location.reload();
+    if (inicio) inicio.style.display = 'block';
     return;
   }
 
   if (aba === 'movimentos') {
-    let tela = document.getElementById('telaMovimentos');
-
-    if (!tela) {
-      tela = document.createElement('div');
-      tela.id = 'telaMovimentos';
-      tela.style.padding = '20px';
-      tela.style.paddingBottom = '100px';
-
-      tela.innerHTML = `
-        <h2>Movimentações</h2>
-        <p>Consulte suas receitas e despesas familiares.</p>
-        <div id="listaMovimentos"></div>
-      `;
-
-      document.body.appendChild(tela);
+    if (!movimentos) {
+      alert('Não foi possível localizar a tela de movimentos.');
+      return;
     }
 
-    const painel = document.getElementById('listaMovimentos');
-    painel.innerHTML = '';
-
-    const dados = JSON.parse(
-      localStorage.getItem('nossaFamiliaMovimentacoes') || '[]'
-    );
-
-    if (dados.length === 0) {
-      painel.innerHTML = '<p>Nenhuma movimentação cadastrada.</p>';
-    }
-
-    dados.forEach(item => {
-      const linha = document.createElement('div');
-      linha.style.padding = '12px';
-      linha.style.marginBottom = '8px';
-      linha.style.background = '#f1f5f9';
-      linha.style.borderRadius = '10px';
-
-      linha.innerHTML = `
-        <strong>${item.descricao || 'Movimentação'}</strong>
-        <p>${item.tipo || ''} - R$ ${Number(item.valor || 0).toFixed(2)}</p>
-        <small>${item.data || ''}</small>
-      `;
-
-      painel.appendChild(linha);
-    });
-
+    movimentos.style.display = 'block';
     return;
   }
 
