@@ -657,14 +657,69 @@ body {
 </nav>
 
 <script>
+
 function selecionarAba(botao, aba) {
   document.querySelectorAll('#menuInferior button')
     .forEach(b => b.classList.remove('ativo'));
 
   botao.classList.add('ativo');
 
-  alert('Seção selecionada: ' + aba);
+  if (aba === 'inicio') {
+    location.reload();
+    return;
+  }
+
+  if (aba === 'movimentos') {
+    let tela = document.getElementById('telaMovimentos');
+
+    if (!tela) {
+      tela = document.createElement('div');
+      tela.id = 'telaMovimentos';
+      tela.style.padding = '20px';
+      tela.style.paddingBottom = '100px';
+
+      tela.innerHTML = `
+        <h2>Movimentações</h2>
+        <p>Consulte suas receitas e despesas familiares.</p>
+        <div id="listaMovimentos"></div>
+      `;
+
+      document.body.appendChild(tela);
+    }
+
+    const painel = document.getElementById('listaMovimentos');
+    painel.innerHTML = '';
+
+    const dados = JSON.parse(
+      localStorage.getItem('nossaFamiliaMovimentacoes') || '[]'
+    );
+
+    if (dados.length === 0) {
+      painel.innerHTML = '<p>Nenhuma movimentação cadastrada.</p>';
+    }
+
+    dados.forEach(item => {
+      const linha = document.createElement('div');
+      linha.style.padding = '12px';
+      linha.style.marginBottom = '8px';
+      linha.style.background = '#f1f5f9';
+      linha.style.borderRadius = '10px';
+
+      linha.innerHTML = `
+        <strong>${item.descricao || 'Movimentação'}</strong>
+        <p>${item.tipo || ''} - R$ ${Number(item.valor || 0).toFixed(2)}</p>
+        <small>${item.data || ''}</small>
+      `;
+
+      painel.appendChild(linha);
+    });
+
+    return;
+  }
+
+  alert('Esta seção será implementada na próxima etapa.');
 }
+
 </script>
 </body>
 </html>
