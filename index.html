@@ -658,7 +658,6 @@ body {
 
 <script>
 
-
 function selecionarAba(botao, aba) {
   document.querySelectorAll('#menuInferior button')
     .forEach(b => b.classList.remove('ativo'));
@@ -666,25 +665,57 @@ function selecionarAba(botao, aba) {
   botao.classList.add('ativo');
 
   const inicio = document.getElementById('painelInicio');
-  const movimentos = document.getElementById('telaMovimentos');
+  let movimentos = document.getElementById('telaMovimentos');
 
   if (inicio) inicio.style.display = 'none';
-  if (movimentos) movimentos.style.display = 'none';
 
   if (aba === 'inicio') {
     if (inicio) inicio.style.display = 'block';
+    if (movimentos) movimentos.style.display = 'none';
     return;
   }
 
   if (aba === 'movimentos') {
     if (!movimentos) {
-      alert('Não foi possível localizar a tela de movimentos.');
-      return;
+      movimentos = document.createElement('div');
+      movimentos.id = 'telaMovimentos';
+      movimentos.style.padding = '20px';
+
+      movimentos.innerHTML = `
+        <h2>Movimentações</h2>
+        <p>Receitas e despesas da família</p>
+        <div id="listaMovimentos"></div>
+      `;
+
+      document.querySelector('main').after(movimentos);
     }
 
     movimentos.style.display = 'block';
+
+    const lista = document.getElementById('listaMovimentos');
+    lista.innerHTML = '';
+
+    movimentacoes.forEach(item => {
+      const linha = document.createElement('div');
+      linha.className = 'card';
+
+      const descricao = document.createElement('strong');
+      descricao.textContent = item.descricao || 'Movimentação';
+
+      const valor = document.createElement('p');
+      valor.textContent = dinheiro(item.valor);
+
+      const tipo = document.createElement('small');
+      tipo.textContent = item.tipo || '';
+
+      linha.append(descricao, valor, tipo);
+      lista.appendChild(linha);
+    });
+
     return;
   }
+
+  if (movimentos) movimentos.style.display = 'none';
 
   alert('Esta seção será implementada na próxima etapa.');
 }
