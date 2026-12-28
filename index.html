@@ -666,12 +666,14 @@ function selecionarAba(botao, aba) {
 
   const inicio = document.getElementById('painelInicio');
   let movimentos = document.getElementById('telaMovimentos');
+  let contas = document.getElementById('telaContas');
 
   if (inicio) inicio.style.display = 'none';
+  if (movimentos) movimentos.style.display = 'none';
+  if (contas) contas.style.display = 'none';
 
   if (aba === 'inicio') {
     if (inicio) inicio.style.display = 'block';
-    if (movimentos) movimentos.style.display = 'none';
     return;
   }
 
@@ -715,7 +717,38 @@ function selecionarAba(botao, aba) {
     return;
   }
 
-  if (movimentos) movimentos.style.display = 'none';
+  if (aba === 'contas') {
+    if (!contas) {
+      contas = document.createElement('div');
+      contas.id = 'telaContas';
+      contas.style.padding = '20px';
+
+      contas.innerHTML = `
+        <h2>Contas da família</h2>
+        <p>Organize seus compromissos financeiros.</p>
+
+        <div class="card">
+          <h3>Contas a pagar</h3>
+          <p>Espaço para acompanhar suas despesas.</p>
+        </div>
+
+        <div class="card">
+          <h3>Próximos vencimentos</h3>
+          <p>Em breve, seus vencimentos aparecerão aqui.</p>
+        </div>
+
+        <div class="card">
+          <h3>Contas recorrentes</h3>
+          <p>Espaço para organizar despesas mensais.</p>
+        </div>
+      `;
+
+      document.querySelector('main').after(contas);
+    }
+
+    contas.style.display = 'block';
+    return;
+  }
 
   alert('Esta seção será implementada na próxima etapa.');
 }
