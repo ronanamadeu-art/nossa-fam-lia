@@ -263,7 +263,7 @@ function atualizar(){
     excluir.className = "botao-excluir";
     excluir.textContent = "Excluir";
 
-    excluir.addEventListener("click", () => {
+    excluir.addEventListener("click", async () => {
       if(!confirm("Deseja realmente excluir esta movimentação?")) return;
 
       const indice = movimentacoes.indexOf(m);
