@@ -668,11 +668,11 @@ function selecionarAba(botao, aba) {
   let movimentos = document.getElementById('telaMovimentos');
   let contas = document.getElementById('telaContas');
   let cartoes = document.getElementById('telaCartoes');
+  let mais = document.getElementById('telaMais');
 
-  if (inicio) inicio.style.display = 'none';
-  if (movimentos) movimentos.style.display = 'none';
-  if (contas) contas.style.display = 'none';
-  if (cartoes) cartoes.style.display = 'none';
+  [inicio, movimentos, contas, cartoes, mais].forEach(tela => {
+    if (tela) tela.style.display = 'none';
+  });
 
   if (aba === 'inicio') {
     if (inicio) inicio.style.display = 'block';
@@ -722,19 +722,9 @@ function selecionarAba(botao, aba) {
       contas.style.padding = '20px';
       contas.innerHTML = `
         <h2>Contas da família</h2>
-        <p>Organize seus compromissos financeiros.</p>
-        <div class="card">
-          <h3>Contas a pagar</h3>
-          <p>Espaço para acompanhar suas despesas.</p>
-        </div>
-        <div class="card">
-          <h3>Próximos vencimentos</h3>
-          <p>Em breve, seus vencimentos aparecerão aqui.</p>
-        </div>
-        <div class="card">
-          <h3>Contas recorrentes</h3>
-          <p>Espaço para organizar despesas mensais.</p>
-        </div>
+        <div class="card"><h3>Contas a pagar</h3><p>Espaço para acompanhar despesas.</p></div>
+        <div class="card"><h3>Próximos vencimentos</h3><p>Em breve, seus vencimentos aparecerão aqui.</p></div>
+        <div class="card"><h3>Contas recorrentes</h3><p>Espaço para organizar despesas mensais.</p></div>
       `;
       document.querySelector('main').after(contas);
     }
@@ -747,43 +737,54 @@ function selecionarAba(botao, aba) {
       cartoes = document.createElement('div');
       cartoes.id = 'telaCartoes';
       cartoes.style.padding = '20px';
-
       cartoes.innerHTML = `
         <h2>Cartões de crédito</h2>
-        <p>Controle os cartões da família em um só lugar.</p>
+        <div class="card"><h3>Limite total</h3><div class="valor">A configurar</div></div>
+        <div class="card"><h3>Limite disponível</h3><div class="valor">A configurar</div></div>
+        <div class="card"><h3>Faturas abertas</h3><p>As faturas aparecerão aqui.</p></div>
+        <div class="card"><h3>Próximos vencimentos</h3><p>Consulte as datas de pagamento.</p></div>
+        <div class="card"><h3>Compras parceladas</h3><p>Acompanhe suas parcelas futuras.</p></div>
+      `;
+      document.querySelector('main').after(cartoes);
+    }
+    cartoes.style.display = 'block';
+    return;
+  }
+
+  if (aba === 'mais') {
+    if (!mais) {
+      mais = document.createElement('div');
+      mais.id = 'telaMais';
+      mais.style.padding = '20px';
+
+      mais.innerHTML = `
+        <h2>Mais opções</h2>
 
         <div class="card">
-          <h3>Limite total</h3>
-          <div class="valor">A configurar</div>
-          <p>Veja aqui a soma dos limites dos cartões.</p>
+          <h3>📊 Relatórios</h3>
+          <p>Analise receitas, despesas e evolução financeira.</p>
         </div>
 
         <div class="card">
-          <h3>Limite disponível</h3>
-          <div class="valor">A configurar</div>
-          <p>Acompanhe quanto ainda pode utilizar.</p>
+          <h3>🎯 Metas financeiras</h3>
+          <p>Planeje suas economias e objetivos familiares.</p>
         </div>
 
         <div class="card">
-          <h3>Faturas abertas</h3>
-          <p>As faturas aparecerão aqui.</p>
+          <h3>⚙️ Configurações</h3>
+          <p>Gerencie usuários, categorias e preferências.</p>
         </div>
 
         <div class="card">
-          <h3>Próximos vencimentos</h3>
-          <p>Consulte as datas de pagamento.</p>
-        </div>
-
-        <div class="card">
-          <h3>Compras parceladas</h3>
-          <p>Acompanhe suas parcelas futuras.</p>
+          <h3>👤 Perfil</h3>
+          <p>Informações e acesso dos integrantes da família.</p>
         </div>
       `;
 
-      document.querySelector('main').after(cartoes);
+      document.querySelector('main').after(mais);
     }
 
-    cartoes.style.display = 'block';
+    mais.style.display = 'block';
     return;
   }
 
