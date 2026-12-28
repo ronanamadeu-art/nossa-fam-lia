@@ -591,11 +591,14 @@ sairBotao.onclick = async () => {
     }
   );
 
-  const { data } = await db.auth.getSession();
+  const { data, error } = await db.auth.getSession();
 
-  if (data.session) {
-    await mostrarAplicativo(data.session.user);
-  }
+console.log("Sessão:", data?.session);
+console.log("Erro de sessão:", error);
+
+if (data.session) {
+  await mostrarAplicativo(data.session.user);
+}
 })();
 </script>
 </body>
