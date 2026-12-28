@@ -499,52 +499,65 @@ atualizar();
     return familyId;
   }
 
+  const sairBotao = document.createElement("button");
+sairBotao.textContent = "Sair da conta";
+sairBotao.style.cssText =
+  "position:fixed;right:12px;top:12px;z-index:9999;" +
+  "background:#174b35;color:white;padding:9px;border:0;border-radius:8px";
+
+sairBotao.onclick = async () => {
+  await db.auth.signOut();
+  location.reload();
+};
   async function mostrarAplicativo(user) {
-    try {
-      const familyId = await prepararFamilia(user);
+  try {
+    const familyId = await prepararFamilia(user);
 
-window.db = db;
-window.familyId = familyId;
-      window.userId = user.id;
-      tela.remove();
-      const { data: lancamentos, error } = await db
-  .from("transactions")
-  .select("*")
-  .order("transaction_date", { ascending: false });
+    window.db = db;
+    window.familyId = familyId;
+    window.userId = user.id;
 
-if (error) {
-  throw error;
-}
+    const { data: lancamentos, error } = await db
+      .from("transactions")
+      .select("*")
+      .eq("family_id", familyId)
+      .order("transaction_date", { ascending: false });
 
-movimentacoes = (lancamentos || []).map(m => ({
-  id: m.id,
-  descricao: m.description,
-  valor: Number(m.amount),
-  tipo: m.kind === "income" ? "receita" : "despesa",
-  categoria: "",
-  responsavel: "",
-  data: m.transaction_date
-}));
+    if (error) throw error;
 
-localStorage.setItem(chave, JSON.stringify(movimentacoes));
-atualizar();
+    movimentacoes = (lancamentos || []).map(m => ({
+      id: m.id,
+      descricao: m.description,
+      valor: Number(m.amount),
+      tipo: m.kind === "income" ? "receita" : "despesa",
+      categoria: "",
+      responsavel: "",
+      data: m.transaction_date
+    }));
 
-      const sair = document.createElement("button");
-      sair.textContent = "Sair da conta";
-      sair.style.cssText =
-        "position:fixed;right:12px;top:12px;z-index:9999;" +
-        "background:#174b35;color:white;padding:9px;border:0;border-radius:8px";
-      sair.onclick = async () => {
-        await db.auth.signOut();
-        location.reload();
-      };
-      document.body.appendChild(sair);
+    localStorage.setItem(
+      chave,
+      JSON.stringify(movimentacoes)
+    );
 
-    } catch (erro) {
-      document.getElementById("mensagemAcesso").textContent =
-        "Não foi possível preparar sua família: " + erro.message;
-      tela.style.display = "flex";
+    atualizar();
+
+    if (!document.body.contains(sairBotao)) {
+      document.body.appendChild(sairBotao);
     }
+
+    tela.remove();
+
+  } catch (erro) {
+    if (!tela.isConnected) {
+      document.body.appendChild(tela);
+    }
+
+    tela.style.display = "flex";
+
+    document.getElementById("mensagemAcesso").textContent =
+      "Erro ao carregar o aplicativo: " + erro.message;
+  }
   }
 
   document.getElementById("formAcesso").addEventListener(
