@@ -308,7 +308,8 @@ if(indice !== -1){
 }
 
   window.atualizar = atualizar;
-  
+
+  console.log("Nossa Família: função atualizar carregada", typeof window.atualizar);
 document.getElementById("mes").addEventListener("change",atualizar);
 
 document.getElementById("formulario").addEventListener("submit", async function(e){
