@@ -295,7 +295,8 @@ if(indice !== -1){
 
   } catch(erro) {
     alert("Erro ao excluir: " + erro.message);
-    });
+  } 
+  });
 
     info.append(nome,detalhes,document.createElement("br"),excluir);
     const lado = document.createElement("div");
@@ -306,7 +307,9 @@ if(indice !== -1){
   });
 }
 
-  window.atualizar = atualizar;
+  window.atualizar = function() {
+  atualizar();
+};
 
   console.log("Nossa Família: função atualizar carregada", typeof window.atualizar);
 document.getElementById("mes").addEventListener("change",atualizar);
