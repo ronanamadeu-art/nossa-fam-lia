@@ -308,9 +308,7 @@ if(indice !== -1){
   });
 }
 
-  window.atualizar = function() {
-  atualizar();
-};
+  window.atualizar = atualizar;
 
   console.log("Nossa Família: função atualizar carregada", typeof window.atualizar);
 document.getElementById("mes").addEventListener("change",atualizar);
