@@ -1026,22 +1026,171 @@ function selecionarAba(botao, aba) {
     return;
   }
 
-  if (aba === 'contas') {
-    if (!contas) {
-      contas = document.createElement('div');
-      contas.id = 'telaContas';
-      contas.style.padding = '20px';
-      contas.innerHTML = `
-        <h2>Contas da família</h2>
-        <div class="card"><h3>Contas a pagar</h3><p>Espaço para acompanhar despesas.</p></div>
-        <div class="card"><h3>Próximos vencimentos</h3><p>Em breve, seus vencimentos aparecerão aqui.</p></div>
-        <div class="card"><h3>Contas recorrentes</h3><p>Espaço para organizar despesas mensais.</p></div>
-      `;
-      document.querySelector('main').after(contas);
-    }
-    contas.style.display = 'block';
-    return;
+  
+if (aba === 'contas') {
+  if (!contas) {
+    contas = document.createElement('div');
+    contas.id = 'telaContas';
+    contas.style.padding = '20px';
+
+    contas.innerHTML = `
+      <h2>Contas da família</h2>
+
+      <div class="card">
+        <h2>Nova conta recorrente</h2>
+
+        <form id="formNovaConta">
+          <label>Descrição da conta</label>
+          <input id="contaDescricao" placeholder="Ex.: Energia elétrica" required>
+
+          <label>Valor (R$)</label>
+          <input id="contaValor" type="number" min="0.01" step="0.01" required>
+
+          <label>Dia do vencimento</label>
+          <input id="contaVencimento" type="number" min="1" max="31" required>
+
+          <label>Frequência</label>
+          <select id="contaFrequencia">
+            <option value="monthly">Mensal</option>
+            <option value="weekly">Semanal</option>
+            <option value="yearly">Anual</option>
+          </select>
+
+          <label>Data inicial</label>
+          <input id="contaInicio" type="date" required>
+
+          <label>Data final (opcional)</label>
+          <input id="contaFim" type="date">
+
+          <button type="submit" style="width:100%;margin-top:10px">
+            Cadastrar conta
+          </button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Contas cadastradas</h2>
+        <div id="listaContas">Carregando contas...</div>
+      </div>
+    `;
+
+    document.querySelector('main').after(contas);
+
+    const formularioConta = document.getElementById('formNovaConta');
+
+    formularioConta.addEventListener('submit', async function(e) {
+      e.preventDefault();
+
+      const botao = formularioConta.querySelector('button');
+      botao.disabled = true;
+      botao.textContent = 'Salvando...';
+
+      try {
+        const inicio = document.getElementById('contaInicio').value;
+        const fim = document.getElementById('contaFim').value;
+
+        if (fim && fim < inicio) {
+          throw new Error('A data final não pode ser anterior à data inicial.');
+        }
+
+        await window.cadastrarConta({
+          description: document.getElementById('contaDescricao').value.trim(),
+          amount: document.getElementById('contaValor').value,
+          due_day: document.getElementById('contaVencimento').value,
+          frequency: document.getElementById('contaFrequencia').value,
+          start_date: inicio,
+          end_date: fim
+        });
+
+        formularioConta.reset();
+        await window.atualizarListaContas();
+
+        alert('Conta cadastrada com sucesso!');
+      } catch (erro) {
+        alert('Não foi possível cadastrar: ' + erro.message);
+      } finally {
+        botao.disabled = false;
+        botao.textContent = 'Cadastrar conta';
+      }
+    });
+
+    window.atualizarListaContas = async function() {
+      const lista = document.getElementById('listaContas');
+      lista.textContent = 'Carregando contas...';
+
+      try {
+        const dados = await window.carregarContas();
+
+        if (!dados.length) {
+          lista.innerHTML = '<p class="vazio">Nenhuma conta cadastrada.</p>';
+          return;
+        }
+
+        lista.innerHTML = dados.map(conta => {
+          const descricao = String(conta.description)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+
+          const valor = Number(conta.amount).toLocaleString('pt-BR', {
+            style: 'currency',
+            currency: 'BRL'
+          });
+
+          const frequencia = {
+            weekly: 'Semanal',
+            monthly: 'Mensal',
+            yearly: 'Anual'
+          }[conta.frequency] || conta.frequency;
+
+          return `
+            <div class="movimento">
+              <div style="flex:1;min-width:0">
+                <strong>${descricao}</strong>
+                <small>${valor} · Vencimento dia ${conta.due_day}</small>
+                <small>${frequencia} · ${conta.active ? 'Ativa' : 'Inativa'}</small>
+              </div>
+              <button
+                type="button"
+                data-conta-id="${conta.id}"
+                data-conta-ativa="${conta.active}"
+                style="padding:9px;font-size:12px;background:${conta.active ? '#fbe9e9' : '#e7f4eb'};color:${conta.active ? '#b52e2e' : '#176044'}">
+                ${conta.active ? 'Desativar' : 'Ativar'}
+              </button>
+            </div>
+          `;
+        }).join('');
+
+      } catch (erro) {
+        lista.textContent = 'Erro ao carregar contas: ' + erro.message;
+      }
+    };
+
+    document.getElementById('listaContas').addEventListener('click', async function(e) {
+      const botao = e.target.closest('button[data-conta-id]');
+      if (!botao) return;
+
+      botao.disabled = true;
+
+      try {
+        const id = botao.dataset.contaId;
+        const ativa = botao.dataset.contaAtiva !== 'true';
+
+        await window.alterarSituacaoConta(id, ativa);
+        await window.atualizarListaContas();
+      } catch (erro) {
+        alert('Não foi possível alterar a conta: ' + erro.message);
+        botao.disabled = false;
+      }
+    });
   }
+
+  contas.style.display = 'block';
+  await window.atualizarListaContas();
+  return;
+}
 
   if (aba === 'cartoes') {
     if (!cartoes) {
