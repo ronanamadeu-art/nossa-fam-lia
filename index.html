@@ -285,7 +285,7 @@ function atualizar(){
 
 document.getElementById("mes").addEventListener("change",atualizar);
 
-document.getElementById("formulario").addEventListener("submit",function(e){
+document.getElementById("formulario").addEventListener("submit", async function(e){
   e.preventDefault();
 
   const descricao = document.getElementById("descricao").value.trim();
@@ -300,14 +300,64 @@ document.getElementById("formulario").addEventListener("submit",function(e){
     return;
   }
 
-  movimentacoes.push({descricao,valor,tipo,categoria,responsavel,data});
-  localStorage.setItem(chave,JSON.stringify(movimentacoes));
+  if(responsavel !== "Ronan"){
+    alert("A conta da sua esposa ainda precisa ser vinculada. Por enquanto, selecione Ronan.");
+    return;
+  }
 
-  this.reset();
-  document.getElementById("data").value =
-    new Date().toLocaleDateString("en-CA");
+  try {
+    const consultaCategoria = await window.db
+      .from("categories")
+      .select("id")
+      .eq("family_id", window.familyId)
+      .eq("name", categoria)
+      .eq("kind", tipo === "receita" ? "income" : "expense")
+      .maybeSingle();
 
-  atualizar();
+    if(consultaCategoria.error) throw consultaCategoria.error;
+
+    const resultado = await window.db
+      .from("transactions")
+      .insert({
+        family_id: window.familyId,
+        created_by: window.userId,
+        responsible_user_id: window.userId,
+        category_id: consultaCategoria.data?.id || null,
+        kind: tipo === "receita" ? "income" : "expense",
+        description: descricao,
+        amount: valor,
+        transaction_date: data,
+        payment_method: "other"
+      })
+      .select()
+      .single();
+
+    if(resultado.error) throw resultado.error;
+
+    movimentacoes.push({
+      id: resultado.data.id,
+      descricao,
+      valor,
+      tipo,
+      categoria,
+      responsavel,
+      data
+    });
+
+    localStorage.setItem(chave, JSON.stringify(movimentacoes));
+
+    this.reset();
+
+    document.getElementById("data").value =
+      new Date().toLocaleDateString("en-CA");
+
+    atualizar();
+
+    alert("Movimentação salva na nuvem com sucesso!");
+
+  } catch(erro) {
+    alert("Erro ao salvar na nuvem: " + erro.message);
+  }
 });
 
 atualizar();
