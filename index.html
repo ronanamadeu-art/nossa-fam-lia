@@ -600,5 +600,74 @@ if (data.session) {
 }
 })();
 </script>
+  
+<style>
+.menu-inferior {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: #ffffff;
+  border-top: 1px solid #e5e7eb;
+  display: flex;
+  justify-content: space-around;
+  padding: 10px 2px;
+  z-index: 999;
+  box-shadow: 0 -3px 12px rgba(0,0,0,0.06);
+}
+.menu-inferior button {
+  border: none;
+  background: transparent;
+  color: #64748b;
+  font-size: 11px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+.menu-inferior button span {
+  font-size: 20px;
+}
+.menu-inferior button.ativo {
+  color: #14532d;
+  font-weight: bold;
+}
+body {
+  padding-bottom: 85px;
+}
+</style>
+
+<nav class="menu-inferior" id="menuInferior">
+  <button class="ativo" onclick="selecionarAba(this,'inicio')">
+    <span>⌂</span>Início
+  </button>
+  <button onclick="selecionarAba(this,'movimentos')">
+    <span>↔</span>Movimentos
+  </button>
+  <button onclick="selecionarAba(this,'contas')">
+    <span>▦</span>Contas
+  </button>
+  <button onclick="selecionarAba(this,'cartoes')">
+    <span>▣</span>Cartões
+  </button>
+  <button onclick="selecionarAba(this,'mais')">
+    <span>☰</span>Mais
+  </button>
+</nav>
+
+<script>
+function selecionarAba(botao, aba) {
+  document.querySelectorAll('#menuInferior button')
+    .forEach(b => b.classList.remove('ativo'));
+
+  botao.classList.add('ativo');
+
+  alert('Seção selecionada: ' + aba);
+}
+</script>
+</body>
+</html>
+
 </body>
 </html>
