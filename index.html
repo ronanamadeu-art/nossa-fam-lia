@@ -429,6 +429,7 @@ atualizar();
 
 window.db = db;
 window.familyId = familyId;
+      window.userId = user.id;
       tela.remove();
       const { data: lancamentos, error } = await db
   .from("transactions")
