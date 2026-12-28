@@ -896,6 +896,40 @@ if (data.session) {
     return data;
   };
 
+  // =====================================
+  // HISTÓRICO E PAGAMENTO DE CONTAS
+  // =====================================
+
+  window.carregarPagamentosContas = async function() {
+    const { data, error } = await db
+      .from("recurring_bill_payments")
+      .select("*")
+      .eq("family_id", window.familyId)
+      .order("due_date", { ascending: false });
+
+    if (error) throw error;
+
+    return data || [];
+  };
+
+  window.pagarContaRecorrente = async function(conta) {
+    const { data, error } = await db
+      .from("recurring_bill_payments")
+      .insert({
+        family_id: window.familyId,
+        recurring_bill_id: conta.id,
+        due_date: conta.due_date,
+        amount: Number(conta.amount),
+        created_by: window.userId
+      })
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    return data;
+  };
+
 })();
 </script>
   
