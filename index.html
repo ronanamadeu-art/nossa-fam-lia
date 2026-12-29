@@ -1885,35 +1885,57 @@ async function selecionarAba(botao, aba) {
             return;
           }
 
-          lista.innerHTML = dados.map(c => {
-            const limite = Number(c.credit_limit || 0).toLocaleString('pt-BR', {
-              style: 'currency',
-              currency: 'BRL'
-            });
+          const itens = await Promise.all(dados.map(async c => {
+  const limiteTotal = Number(c.credit_limit || 0);
 
-            const nome = String(c.name)
-              .replace(/&/g, '&amp;')
-              .replace(/</g, '&lt;')
-              .replace(/>/g, '&gt;');
+  const utilizado = await window.calcularLimiteCartao(c.id);
 
-            return `
-              <div class="movimento">
-                <div style="flex:1;min-width:0">
-                  <strong>${nome}</strong>
-                  <small>${c.brand || 'Bandeira não informada'} · Final ${c.last_four || '----'}</small>
-                  <small>Limite: ${limite}</small>
-                  <small>Fechamento: dia ${c.closing_day} · Vencimento: dia ${c.due_day}</small>
-                  <small>${c.active ? 'Ativo' : 'Inativo'}</small>
-                </div>
+  const disponivel = limiteTotal - utilizado;
 
-                <button type="button"
-                  data-cartao-id="${c.id}"
-                  data-cartao-ativo="${c.active}">
-                  ${c.active ? 'Desativar' : 'Ativar'}
-                </button>
-              </div>
-            `;
-          }).join('');
+  const percentual = limiteTotal > 0
+    ? (utilizado / limiteTotal) * 100
+    : 0;
+
+  const formatar = valor => Number(valor).toLocaleString('pt-BR', {
+    style: 'currency',
+    currency: 'BRL'
+  });
+
+  const nome = String(c.name)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+
+  return `
+    <div class="movimento">
+      <div style="flex:1;min-width:0">
+        <strong>${nome}</strong>
+
+        <small>${c.brand || 'Bandeira não informada'} · Final ${c.last_four || '----'}</small>
+
+        <small>Limite total: ${formatar(limiteTotal)}</small>
+
+        <small>Limite utilizado: ${formatar(utilizado)}</small>
+
+        <small>Limite disponível: ${formatar(disponivel)}</small>
+
+        <small>Utilização: ${percentual.toFixed(1)}%</small>
+
+        <small>Fechamento: dia ${c.closing_day} · Vencimento: dia ${c.due_day}</small>
+
+        <small>${c.active ? 'Ativo' : 'Inativo'}</small>
+      </div>
+
+      <button type="button"
+        data-cartao-id="${c.id}"
+        data-cartao-ativo="${c.active}">
+        ${c.active ? 'Desativar' : 'Ativar'}
+      </button>
+    </div>
+  `;
+}));
+
+lista.innerHTML = itens.join('');
         } catch (erro) {
           lista.textContent = 'Erro ao carregar cartões: ' + erro.message;
         }
