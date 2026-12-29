@@ -1624,6 +1624,7 @@ try {
 return;
 }
 
+
 if (aba === 'cartoes') {
   if (!cartoes) {
     cartoes = document.createElement('div');
@@ -1679,6 +1680,46 @@ if (aba === 'cartoes') {
       <div class="card">
         <h3>Cartões cadastrados</h3>
         <div id="listaCartoes">Carregando cartões...</div>
+      </div>
+
+      <div class="card">
+        <h3>Nova compra</h3>
+
+        <form id="formNovaCompra">
+          <label>Cartão utilizado</label>
+          <select id="compraCartao" required>
+            <option value="">Carregando cartões...</option>
+          </select>
+
+          <label>Descrição da compra</label>
+          <input id="compraDescricao" placeholder="Ex.: Compra no supermercado" required>
+
+          <label>Valor total (R$)</label>
+          <input id="compraValor" type="number" min="0.01" step="0.01" required>
+
+          <label>Data da compra</label>
+          <input id="compraData" type="date" required>
+
+          <label>Quantidade de parcelas</label>
+          <select id="compraParcelas" required>
+            <option value="1">À vista (1x)</option>
+            <option value="2">2 parcelas</option>
+            <option value="3">3 parcelas</option>
+            <option value="4">4 parcelas</option>
+            <option value="5">5 parcelas</option>
+            <option value="6">6 parcelas</option>
+            <option value="7">7 parcelas</option>
+            <option value="8">8 parcelas</option>
+            <option value="9">9 parcelas</option>
+            <option value="10">10 parcelas</option>
+            <option value="11">11 parcelas</option>
+            <option value="12">12 parcelas</option>
+          </select>
+
+          <button type="submit" style="width:100%;margin-top:10px">
+            Registrar compra
+          </button>
+        </form>
       </div>
     `;
 
@@ -1788,51 +1829,63 @@ if (aba === 'cartoes') {
         botao.disabled = false;
       }
     });
+
+    const formularioCompra = document.getElementById('formNovaCompra');
+
+    formularioCompra.addEventListener('submit', async function(e) {
+      e.preventDefault();
+
+      const botao = formularioCompra.querySelector('button');
+      botao.disabled = true;
+      botao.textContent = 'Registrando...';
+
+      try {
+        const cartaoId = document.getElementById('compraCartao').value;
+
+        if (!cartaoId) {
+          throw new Error('Selecione um cartão.');
+        }
+
+        await window.cadastrarCompraCartao({
+          card_id: cartaoId,
+          description: document.getElementById('compraDescricao').value.trim(),
+          total_amount: document.getElementById('compraValor').value,
+          purchase_date: document.getElementById('compraData').value,
+          installments_count: document.getElementById('compraParcelas').value
+        });
+
+        formularioCompra.reset();
+        document.getElementById('compraData').value =
+          new Date().toLocaleDateString('en-CA');
+
+        alert('Compra registrada e parcelas geradas com sucesso!');
+      } catch (erro) {
+        alert('Não foi possível registrar a compra: ' + erro.message);
+      } finally {
+        botao.disabled = false;
+        botao.textContent = 'Registrar compra';
+      }
+    });
+
+    document.getElementById('compraData').value =
+      new Date().toLocaleDateString('en-CA');
   }
 
   cartoes.style.display = 'block';
+
   await window.atualizarListaCartoes();
+
+  const seletorCartao = document.getElementById('compraCartao');
+  const cartoesDisponiveis = await window.carregarCartoes();
+
+  seletorCartao.innerHTML =
+    '<option value="">Selecione um cartão</option>' +
+    cartoesDisponiveis
+      .filter(c => c.active)
+      .map(c => `<option value="${c.id}">${String(c.name).replace(/</g, '&lt;')}</option>`)
+      .join('');
+
   return;
-}
-
-  if (aba === 'mais') {
-    if (!mais) {
-      mais = document.createElement('div');
-      mais.id = 'telaMais';
-      mais.style.padding = '20px';
-
-      mais.innerHTML = `
-        <h2>Mais opções</h2>
-
-        <div class="card">
-          <h3>📊 Relatórios</h3>
-          <p>Analise receitas, despesas e evolução financeira.</p>
-        </div>
-
-        <div class="card">
-          <h3>🎯 Metas financeiras</h3>
-          <p>Planeje suas economias e objetivos familiares.</p>
-        </div>
-
-        <div class="card">
-          <h3>⚙️ Configurações</h3>
-          <p>Gerencie usuários, categorias e preferências.</p>
-        </div>
-
-        <div class="card">
-          <h3>👤 Perfil</h3>
-          <p>Informações e acesso dos integrantes da família.</p>
-        </div>
-      `;
-
-      document.querySelector('main').after(mais);
-    }
-
-    mais.style.display = 'block';
-    return;
-  }
-
-  alert('Esta seção será implementada na próxima etapa.');
 }
 
 </script>
