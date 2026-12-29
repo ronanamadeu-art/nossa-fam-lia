@@ -1828,7 +1828,33 @@ cartoes.style.display = 'block';
 await window.atualizarListaCartoes();
 
 const seletorCartao = document.getElementById('compraCartao');
-const cartoesDisponiveis = await window.carregarCartoes();
+
+try {
+  const cartoesDisponiveis = await window.carregarCartoes();
+
+  const ativos = cartoesDisponiveis.filter(c => c.active);
+
+  seletorCartao.innerHTML =
+    '<option value="">Selecione um cartão</option>';
+
+  ativos.forEach(c => {
+    const opcao = document.createElement('option');
+    opcao.value = c.id;
+    opcao.textContent = c.name;
+    seletorCartao.appendChild(opcao);
+  });
+
+  if (ativos.length === 0) {
+    seletorCartao.innerHTML =
+      '<option value="">Nenhum cartão ativo encontrado</option>';
+  }
+
+} catch (erro) {
+  seletorCartao.innerHTML =
+    '<option value="">Erro ao carregar cartões</option>';
+
+  alert('Erro ao carregar cartões: ' + erro.message);
+}
 
 seletorCartao.innerHTML =
   '<option value="">Selecione um cartão</option>' +
