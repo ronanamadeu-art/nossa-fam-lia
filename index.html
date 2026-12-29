@@ -1418,9 +1418,19 @@ if (aba === 'contas') {
     });
   }
 
-  contas.style.display = 'block';
-  await window.atualizarListaContas();
-  return;
+  
+contas.style.display = 'block';
+
+await window.atualizarListaContas();
+
+try {
+  await window.atualizarPainelVencimentos();
+} catch (erro) {
+  console.error('Erro ao atualizar vencimentos:', erro);
+  alert('Erro ao carregar vencimentos: ' + erro.message);
+}
+
+return;
 }
 
   if (aba === 'cartoes') {
