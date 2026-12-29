@@ -2010,7 +2010,12 @@ bloco.appendChild(situacao);
 bloco.appendChild(total);
 
 const botaoPagar = document.createElement('button');
-botaoPagar.textContent = 'Marcar fatura como paga';
+
+botaoPagar.textContent = faturaPaga
+  ? 'Fatura já paga'
+  : 'Marcar fatura como paga';
+
+botaoPagar.disabled = faturaPaga;
 
 botaoPagar.addEventListener('click', async function() {
   const confirmar = confirm(
