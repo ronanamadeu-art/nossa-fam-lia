@@ -1103,6 +1103,38 @@ if (!vencimentos.length) {
   `).join('');
 }
 
+lista.onclick = async function(e) {
+  const botao = e.target.closest('button[data-pagar-conta]');
+  if (!botao) return;
+
+  const id = botao.dataset.pagarConta;
+  const vencimento = botao.dataset.vencimento;
+
+  const conta = vencimentos.find(v =>
+    v.id === id && v.due_date === vencimento
+  );
+
+  if (!conta) return;
+
+  if (!confirm('Confirma o pagamento desta conta?')) return;
+
+  botao.disabled = true;
+  botao.textContent = 'Registrando...';
+
+  try {
+    await window.pagarContaRecorrente(conta);
+
+    alert('Pagamento registrado com sucesso!');
+
+    await window.atualizarPainelVencimentos();
+
+  } catch (erro) {
+    alert('Erro ao registrar pagamento: ' + erro.message);
+    botao.disabled = false;
+    botao.textContent = 'Marcar como paga';
+  }
+};
+
   if (!pagamentos.length) {
     historico.innerHTML = '<p>Nenhum pagamento registrado.</p>';
   } else {
