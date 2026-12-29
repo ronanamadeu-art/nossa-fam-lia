@@ -1078,6 +1078,25 @@ window.carregarFaturasCartao = async function(cardId) {
 
   return data || [];
 };
+  window.registrarPagamentoFatura = async function(pagamento) {
+  const { data, error } = await db
+    .from("card_statement_payments")
+    .insert({
+      family_id: window.familyId,
+      card_id: pagamento.card_id,
+      statement_month: pagamento.statement_month,
+      amount_paid: Number(pagamento.amount_paid),
+      paid_date: pagamento.paid_date,
+      created_by: window.userId,
+      notes: pagamento.notes || null
+    })
+    .select()
+    .single();
+
+  if (error) throw error;
+
+  return data;
+};
 // =====================================
 // GERAR VENCIMENTOS DAS CONTAS
 // =====================================
