@@ -835,6 +835,7 @@ sairBotao.onclick = async () => {
   );
 
   const { data, error } = await db.auth.getSession();
+  alert("Integração Supabase iniciada");
 
 console.log("Sessão:", data?.session);
 console.log("Erro de sessão:", error);
