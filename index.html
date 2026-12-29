@@ -1920,7 +1920,26 @@ async function selecionarAba(botao, aba) {
         <small>Limite disponível: ${formatar(disponivel)}</small>
 
         <small>Utilização: ${percentual.toFixed(1)}%</small>
-
+<div style="
+  width:100%;
+  height:10px;
+  background:#e5e7eb;
+  border-radius:20px;
+  overflow:hidden;
+  margin:8px 0;
+">
+  <div style="
+    width:${Math.min(Math.max(percentual, 0), 100)}%;
+    height:100%;
+    background:${
+      percentual >= 80 ? '#dc2626' :
+      percentual >= 50 ? '#eab308' :
+      '#16a34a'
+    };
+    border-radius:20px;
+    transition:width 0.3s ease;
+  "></div>
+</div>
         <small>Fechamento: dia ${c.closing_day} · Vencimento: dia ${c.due_day}</small>
 
         <small>${c.active ? 'Ativo' : 'Inativo'}</small>
