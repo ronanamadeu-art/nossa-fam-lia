@@ -1823,10 +1823,75 @@ async function selecionarAba(botao, aba) {
       });
     }
 
-    cartoes.style.display = 'block';
-    await window.atualizarListaCartoes();
+cartoes.style.display = 'block';
 
-    return;
+await window.atualizarListaCartoes();
+
+const seletorCartao = document.getElementById('compraCartao');
+const cartoesDisponiveis = await window.carregarCartoes();
+
+seletorCartao.innerHTML =
+  '<option value="">Selecione um cartão</option>' +
+  cartoesDisponiveis
+    .filter(c => c.active)
+    .map(c => {
+      const nome = String(c.name)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+      return `<option value="${c.id}">${nome}</option>`;
+    })
+    .join('');
+
+const formularioCompra = document.getElementById('formNovaCompra');
+
+if (!formularioCompra.dataset.inicializado) {
+  formularioCompra.dataset.inicializado = 'true';
+
+  document.getElementById('compraData').value =
+    new Date().toLocaleDateString('en-CA');
+
+  formularioCompra.addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const botao = formularioCompra.querySelector('button');
+    botao.disabled = true;
+    botao.textContent = 'Registrando...';
+
+    try {
+      const cartaoId = document.getElementById('compraCartao').value;
+
+      if (!cartaoId) {
+        throw new Error('Selecione um cartão.');
+      }
+
+      await window.cadastrarCompraCartao({
+        card_id: cartaoId,
+        description: document.getElementById('compraDescricao').value.trim(),
+        total_amount: document.getElementById('compraValor').value,
+        purchase_date: document.getElementById('compraData').value,
+        installments_count: document.getElementById('compraParcelas').value
+      });
+
+      formularioCompra.reset();
+
+      document.getElementById('compraData').value =
+        new Date().toLocaleDateString('en-CA');
+
+      alert('Compra registrada e parcelas geradas com sucesso!');
+
+    } catch (erro) {
+      alert('Não foi possível registrar a compra: ' + erro.message);
+
+    } finally {
+      botao.disabled = false;
+      botao.textContent = 'Registrar compra';
+    }
+  });
+}
+
+return;
   }
 }
 
