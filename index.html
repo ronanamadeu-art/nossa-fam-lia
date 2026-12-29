@@ -1109,6 +1109,41 @@ window.carregarFaturasCartao = async function(cardId) {
 
   return data || [];
 };
+  window.calcularLimiteCartao = async function(cardId) {
+  const { data: parcelas, error: erroParcelas } = await db
+    .from("card_installments")
+    .select(`
+      amount,
+      status,
+      statement_month,
+      card_purchases!inner(card_id)
+    `)
+    .eq("family_id", window.familyId)
+    .eq("card_purchases.card_id", cardId);
+
+  if (erroParcelas) throw erroParcelas;
+
+  const { data: pagamentos, error: erroPagamentos } = await db
+    .from("card_statement_payments")
+    .select("statement_month")
+    .eq("family_id", window.familyId)
+    .eq("card_id", cardId);
+
+  if (erroPagamentos) throw erroPagamentos;
+
+  const mesesPagos = new Set(
+    (pagamentos || []).map(p => p.statement_month)
+  );
+
+  const utilizado = (parcelas || [])
+    .filter(p =>
+      p.status === "open" &&
+      !mesesPagos.has(p.statement_month)
+    )
+    .reduce((total, p) => total + Number(p.amount), 0);
+
+  return utilizado;
+};
 // =====================================
 // GERAR VENCIMENTOS DAS CONTAS
 // =====================================
