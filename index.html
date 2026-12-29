@@ -2036,7 +2036,10 @@ botaoPagar.addEventListener('click', async function() {
       paid_date: new Date().toLocaleDateString('en-CA')
     });
 
-    alert('Pagamento registrado com sucesso!');
+    botaoPagar.textContent = 'Fatura já paga';
+botaoPagar.disabled = true;
+
+situacao.textContent = 'Situação: PAGA';
 
   } catch (erro) {
     alert('Erro ao registrar pagamento: ' + erro.message);
