@@ -1963,6 +1963,43 @@ seletorFatura.addEventListener('change', async function() {
   try {
     const parcelas = await window.carregarFaturasCartao(cardId);
 const pagamentos = await window.carregarPagamentosFatura(cardId);
+    const historico = document.getElementById('historicoPagamentos');
+
+historico.innerHTML = '';
+
+if (pagamentos.length === 0) {
+  historico.innerHTML =
+    '<p>Nenhum pagamento registrado para este cartão.</p>';
+} else {
+  pagamentos.forEach(pagamento => {
+    const item = document.createElement('div');
+    item.className = 'card';
+
+    const mes = pagamento.statement_month
+      .slice(0, 7)
+      .split('-')
+      .reverse()
+      .join('/');
+
+    const valor = Number(pagamento.amount_paid).toLocaleString(
+      'pt-BR',
+      { style: 'currency', currency: 'BRL' }
+    );
+
+    const data = new Date(
+      pagamento.paid_date + 'T12:00:00'
+    ).toLocaleDateString('pt-BR');
+
+    item.innerHTML = `
+      <strong>Fatura ${mes}</strong>
+      <p>Valor pago: ${valor}</p>
+      <p>Data do pagamento: ${data}</p>
+      <p>Situação: PAGA</p>
+    `;
+
+    historico.appendChild(item);
+  });
+}
     if (parcelas.length === 0) {
       listaFaturas.innerHTML =
         '<p>Nenhuma compra encontrada para este cartão.</p>';
