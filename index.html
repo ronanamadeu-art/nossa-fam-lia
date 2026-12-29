@@ -896,6 +896,58 @@ if (data.session) {
     return data;
   };
 
+  // =====================================
+  // MÓDULO DE CARTÕES DE CRÉDITO
+  // =====================================
+
+  window.carregarCartoes = async function() {
+    const { data, error } = await db
+      .from("credit_cards")
+      .select("*")
+      .eq("family_id", window.familyId)
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    return data || [];
+  };
+
+  window.cadastrarCartao = async function(cartao) {
+    const { data, error } = await db
+      .from("credit_cards")
+      .insert({
+        family_id: window.familyId,
+        owner_user_id: cartao.owner_user_id || null,
+        name: cartao.name,
+        brand: cartao.brand || null,
+        last_four: cartao.last_four || null,
+        credit_limit: Number(cartao.credit_limit),
+        closing_day: Number(cartao.closing_day),
+        due_day: Number(cartao.due_day),
+        active: true
+      })
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    return data;
+  };
+
+  window.alterarSituacaoCartao = async function(id, ativo) {
+    const { data, error } = await db
+      .from("credit_cards")
+      .update({ active: ativo })
+      .eq("id", id)
+      .eq("family_id", window.familyId)
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    return data;
+  };
+
 // =====================================
 // GERAR VENCIMENTOS DAS CONTAS
 // =====================================
