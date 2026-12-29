@@ -1024,6 +1024,87 @@ window.gerarVencimentosContas = function(contas, pagamentos) {
     return data;
   };
 
+window.atualizarPainelVencimentos = async function() {
+  const [contas, pagamentos] = await Promise.all([
+    window.carregarContas(),
+    window.carregarPagamentosContas()
+  ]);
+
+  const vencimentos = window.gerarVencimentosContas(
+    contas,
+    pagamentos
+  );
+
+  const lista = document.getElementById('listaVencimentos');
+  const resumo = document.getElementById('resumoVencimentos');
+  const historico = document.getElementById('historicoPagamentos');
+
+  if (!lista || !resumo || !historico) return;
+
+  const hoje = new Date();
+  hoje.setHours(0, 0, 0, 0);
+
+  const dataHoje = [
+    hoje.getFullYear(),
+    String(hoje.getMonth() + 1).padStart(2, '0'),
+    String(hoje.getDate()).padStart(2, '0')
+  ].join('-');
+
+  const valorTotal = vencimentos
+    .filter(v => !v.pago)
+    .reduce((soma, v) => soma + Number(v.amount), 0);
+
+  const vencidas = vencimentos.filter(
+    v => !v.pago && v.due_date < dataHoje
+  );
+
+  const proximas = vencimentos.filter(
+    v => !v.pago && v.due_date >= dataHoje
+  );
+
+  const formatarValor = valor =>
+    Number(valor).toLocaleString('pt-BR', {
+      style: 'currency',
+      currency: 'BRL'
+    });
+
+  const formatarData = data =>
+    new Date(data + 'T00:00:00').toLocaleDateString('pt-BR');
+
+  resumo.innerHTML = `
+    <p><strong>Total previsto:</strong> ${formatarValor(valorTotal)}</p>
+    <p><strong>Contas vencidas:</strong> ${vencidas.length}</p>
+    <p><strong>A vencer:</strong> ${proximas.length}</p>
+    <p><strong>Pagamentos registrados:</strong> ${pagamentos.length}</p>
+  `;
+
+  if (!vencimentos.length) {
+    lista.innerHTML = '<p>Nenhum vencimento no período.</p>';
+  } else {
+    lista.innerHTML = vencimentos.map(v => `
+      <div class="movimento">
+        <div>
+          <strong>${String(v.description).replace(/</g, '&lt;')}</strong>
+          <small>${formatarData(v.due_date)} · ${formatarValor(v.amount)}</small>
+          <small>${v.pago ? 'Paga' : v.due_date < dataHoje ? 'Vencida' : 'A vencer'}</small>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  if (!pagamentos.length) {
+    historico.innerHTML = '<p>Nenhum pagamento registrado.</p>';
+  } else {
+    historico.innerHTML = pagamentos.map(p => `
+      <div class="movimento">
+        <strong>${formatarValor(p.amount)}</strong>
+        <small>Vencimento: ${formatarData(p.due_date)}</small>
+        <small>Pagamento: ${new Date(p.paid_at).toLocaleDateString('pt-BR')}</small>
+      </div>
+    `).join('');
+  }
+};
+
 })();
 </script>
   
