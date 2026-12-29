@@ -1431,10 +1431,184 @@ async function selecionarAba(botao, aba) {
 
     return;
   }
+
+  if (aba === 'contas') {
+    if (!contas) {
+      contas = document.createElement('div');
+      contas.id = 'telaContas';
+      contas.style.padding = '20px';
+
+      contas.innerHTML = `
+        <h2>Contas da família</h2>
+
+        <div class="card">
+          <h3>Nova conta recorrente</h3>
+
+          <form id="formNovaConta">
+            <label>Descrição da conta</label>
+            <input id="contaDescricao" required placeholder="Ex.: Energia elétrica">
+
+            <label>Valor (R$)</label>
+            <input id="contaValor" type="number" min="0.01" step="0.01" required>
+
+            <label>Dia do vencimento</label>
+            <input id="contaVencimento" type="number" min="1" max="31" required>
+
+            <label>Frequência</label>
+            <select id="contaFrequencia">
+              <option value="monthly">Mensal</option>
+              <option value="weekly">Semanal</option>
+              <option value="yearly">Anual</option>
+            </select>
+
+            <label>Data inicial</label>
+            <input id="contaInicio" type="date" required>
+
+            <label>Data final (opcional)</label>
+            <input id="contaFim" type="date">
+
+            <button type="submit">Cadastrar conta</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Resumo dos vencimentos</h3>
+          <div id="resumoVencimentos">Carregando...</div>
+        </div>
+
+        <div class="card">
+          <h3>Próximos vencimentos</h3>
+          <div id="listaVencimentos">Carregando...</div>
+        </div>
+
+        <div class="card">
+          <h3>Histórico de pagamentos</h3>
+          <div id="historicoPagamentos">Carregando...</div>
+        </div>
+
+        <div class="card">
+          <h3>Contas cadastradas</h3>
+          <div id="listaContas">Carregando...</div>
+        </div>
+      `;
+
+      document.querySelector('main').after(contas);
+
+      const formulario = document.getElementById('formNovaConta');
+
+      formulario.addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        const botao = formulario.querySelector('button');
+        botao.disabled = true;
+
+        try {
+          const inicio = document.getElementById('contaInicio').value;
+          const fim = document.getElementById('contaFim').value;
+
+          if (fim && fim < inicio) {
+            throw new Error('A data final não pode ser anterior à inicial.');
+          }
+
+          await window.cadastrarConta({
+            description: document.getElementById('contaDescricao').value.trim(),
+            amount: document.getElementById('contaValor').value,
+            due_day: document.getElementById('contaVencimento').value,
+            frequency: document.getElementById('contaFrequencia').value,
+            start_date: inicio,
+            end_date: fim
+          });
+
+          formulario.reset();
+          await window.atualizarListaContas();
+          alert('Conta cadastrada com sucesso!');
+        } catch (erro) {
+          alert('Erro ao cadastrar conta: ' + erro.message);
+        } finally {
+          botao.disabled = false;
+        }
+      });
+
+      window.atualizarListaContas = async function() {
+        const lista = document.getElementById('listaContas');
+
+        try {
+          const dados = await window.carregarContas();
+
+          if (!dados.length) {
+            lista.innerHTML = '<p>Nenhuma conta cadastrada.</p>';
+            return;
+          }
+
+          lista.innerHTML = dados.map(conta => {
+            const descricao = String(conta.description)
+              .replace(/&/g, '&amp;')
+              .replace(/</g, '&lt;')
+              .replace(/>/g, '&gt;');
+
+            const valor = Number(conta.amount).toLocaleString('pt-BR', {
+              style: 'currency',
+              currency: 'BRL'
+            });
+
+            const frequencia = {
+              weekly: 'Semanal',
+              monthly: 'Mensal',
+              yearly: 'Anual'
+            }[conta.frequency] || conta.frequency;
+
+            return `
+              <div class="movimento">
+                <div style="flex:1">
+                  <strong>${descricao}</strong>
+                  <small>${valor} · Vencimento dia ${conta.due_day}</small>
+                  <small>${frequencia} · ${conta.active ? 'Ativa' : 'Inativa'}</small>
+                </div>
+                <button type="button"
+                  data-conta-id="${conta.id}"
+                  data-conta-ativa="${conta.active}">
+                  ${conta.active ? 'Desativar' : 'Ativar'}
+                </button>
+              </div>
+            `;
+          }).join('');
+        } catch (erro) {
+          lista.textContent = 'Erro ao carregar contas: ' + erro.message;
+        }
+      };
+
+      document.getElementById('listaContas').addEventListener('click', async function(e) {
+        const botao = e.target.closest('button[data-conta-id]');
+        if (!botao) return;
+
+        botao.disabled = true;
+
+        try {
+          await window.alterarSituacaoConta(
+            botao.dataset.contaId,
+            botao.dataset.contaAtiva !== 'true'
+          );
+          await window.atualizarListaContas();
+        } catch (erro) {
+          alert('Erro ao alterar conta: ' + erro.message);
+          botao.disabled = false;
+        }
+      });
+    }
+
+    contas.style.display = 'block';
+
+    await window.atualizarListaContas();
+
+    if (window.atualizarPainelVencimentos) {
+      await window.atualizarPainelVencimentos();
+    }
+
+    return;
+  }
 }
 
 window.selecionarAba = selecionarAba;
 </script>
 </body>
 </html>
-
