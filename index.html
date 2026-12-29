@@ -1955,7 +1955,7 @@ seletorFatura.addEventListener('change', async function() {
 
   try {
     const parcelas = await window.carregarFaturasCartao(cardId);
-
+const pagamentos = await window.carregarPagamentosFatura(cardId);
     if (parcelas.length === 0) {
       listaFaturas.innerHTML =
         '<p>Nenhuma compra encontrada para este cartão.</p>';
