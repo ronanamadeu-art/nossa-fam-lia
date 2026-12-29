@@ -1102,10 +1102,32 @@ if (aba === 'contas') {
         </form>
       </div>
 
-      <div class="card">
-        <h2>Contas cadastradas</h2>
-        <div id="listaContas">Carregando contas...</div>
-      </div>
+      
+<div class="card">
+  <h2>Resumo dos vencimentos</h2>
+  <div id="resumoVencimentos">
+    Carregando resumo...
+  </div>
+</div>
+
+<div class="card">
+  <h2>Próximos vencimentos</h2>
+  <div id="listaVencimentos">
+    Carregando vencimentos...
+  </div>
+</div>
+
+<div class="card">
+  <h2>Histórico de pagamentos</h2>
+  <div id="historicoPagamentos">
+    Carregando histórico...
+  </div>
+</div>
+
+<div class="card">
+  <h2>Contas cadastradas</h2>
+  <div id="listaContas">Carregando contas...</div>
+</div>
     `;
 
     document.querySelector('main').after(contas);
