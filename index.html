@@ -1999,6 +1999,12 @@ const faturaPaga = Boolean(pagamentoFatura);
           style: 'currency',
           currency: 'BRL'
         });
+      const situacao = document.createElement('p');
+situacao.textContent = faturaPaga
+  ? 'Situação: PAGA'
+  : 'Situação: PENDENTE';
+
+bloco.appendChild(situacao);
 
       bloco.appendChild(titulo);
 bloco.appendChild(total);
