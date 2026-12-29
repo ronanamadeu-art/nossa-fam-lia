@@ -1982,7 +1982,11 @@ const pagamentos = await window.carregarPagamentosFatura(cardId);
 
     Object.keys(faturas).sort().forEach(mes => {
       const fatura = faturas[mes];
+const pagamentoFatura = pagamentos.find(p =>
+  p.statement_month === mes + '-01'
+);
 
+const faturaPaga = Boolean(pagamentoFatura);
       const bloco = document.createElement('div');
       bloco.className = 'card';
 
