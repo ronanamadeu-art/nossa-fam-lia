@@ -1908,7 +1908,88 @@ ativos.forEach(c => {
 
   alert('Erro ao carregar cartões: ' + erro.message);
 }
+const seletorFatura = document.getElementById('faturaCartao');
+const listaFaturas = document.getElementById('listaFaturas');
 
+seletorFatura.addEventListener('change', async function() {
+  const cardId = this.value;
+
+  if (!cardId) {
+    listaFaturas.innerHTML =
+      '<p>Selecione um cartão para visualizar as faturas.</p>';
+    return;
+  }
+
+  listaFaturas.innerHTML = '<p>Carregando faturas...</p>';
+
+  try {
+    const parcelas = await window.carregarFaturasCartao(cardId);
+
+    if (parcelas.length === 0) {
+      listaFaturas.innerHTML =
+        '<p>Nenhuma compra encontrada para este cartão.</p>';
+      return;
+    }
+
+    const faturas = {};
+
+    parcelas.forEach(parcela => {
+      const mes = parcela.statement_month.slice(0, 7);
+
+      if (!faturas[mes]) {
+        faturas[mes] = {
+          total: 0,
+          parcelas: []
+        };
+      }
+
+      faturas[mes].total += Number(parcela.amount);
+      faturas[mes].parcelas.push(parcela);
+    });
+
+    listaFaturas.innerHTML = '';
+
+    Object.keys(faturas).sort().forEach(mes => {
+      const fatura = faturas[mes];
+
+      const bloco = document.createElement('div');
+      bloco.className = 'card';
+
+      const titulo = document.createElement('h3');
+      titulo.textContent = mes.split('-').reverse().join('/');
+
+      const total = document.createElement('p');
+      total.textContent = 'Total: ' +
+        fatura.total.toLocaleString('pt-BR', {
+          style: 'currency',
+          currency: 'BRL'
+        });
+
+      bloco.appendChild(titulo);
+      bloco.appendChild(total);
+
+      fatura.parcelas.forEach(parcela => {
+        const item = document.createElement('p');
+        const compra = parcela.card_purchases;
+
+        item.textContent =
+          (compra?.description || 'Compra') +
+          ' — Parcela ' + parcela.installment_number +
+          ' — R$ ' + Number(parcela.amount).toFixed(2);
+
+        bloco.appendChild(item);
+      });
+
+      listaFaturas.appendChild(bloco);
+    });
+
+  } catch (erro) {
+    listaFaturas.innerHTML =
+      '<p>Não foi possível carregar as faturas.</p>';
+
+    alert('Erro ao carregar faturas: ' + erro.message);
+  }
+});
 const formularioCompra = document.getElementById('formNovaCompra');
 
 if (!formularioCompra.dataset.inicializado) {
