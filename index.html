@@ -1045,7 +1045,39 @@ window.cadastrarCompraCartao = async function(compra) {
 
   return novaCompra;
 };
+window.carregarFaturasCartao = async function(cardId) {
+  const { data, error } = await db
+    .from("card_installments")
+    .select(`
+      id,
+      installment_number,
+      amount,
+      statement_month,
+      status,
+      purchase_id,
+      card_purchases (
+        description,
+        purchase_date,
+        total_amount,
+        installments_count
+      )
+    `)
+    .eq("family_id", window.familyId)
+    .in(
+      "purchase_id",
+      (await db
+        .from("card_purchases")
+        .select("id")
+        .eq("family_id", window.familyId)
+        .eq("card_id", cardId)
+      ).data?.map(compra => compra.id) || []
+    )
+    .order("statement_month", { ascending: true });
 
+  if (error) throw error;
+
+  return data || [];
+};
 // =====================================
 // GERAR VENCIMENTOS DAS CONTAS
 // =====================================
