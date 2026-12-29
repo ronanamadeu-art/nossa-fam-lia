@@ -834,16 +834,6 @@ window.atualizar();
       await mostrarAplicativo(data.user);
     }
   );
-
-  const { data, error } = await db.auth.getSession();
-  alert("Integração Supabase iniciada");
-
-console.log("Sessão:", data?.session);
-console.log("Erro de sessão:", error);
-
-if (data.session) {
-  await mostrarAplicativo(data.session.user);
-}
   
   // =====================================
   // MÓDULO DE CONTAS RECORRENTES
