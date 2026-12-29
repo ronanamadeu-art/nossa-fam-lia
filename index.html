@@ -507,41 +507,42 @@ function atualizar(){
     excluir.className = "botao-excluir";
     excluir.textContent = "Excluir";
 
-    excluir.addEventListener("click", async () => {
-      if(!confirm("Deseja realmente excluir esta movimentação?")) return;
+    
+excluir.addEventListener("click", async () => {
+  if (!confirm("Deseja realmente excluir esta movimentação?")) return;
 
-      const indice = movimentacoes.indexOf(m);
+  const indice = movimentacoes.indexOf(m);
 
-if(indice !== -1){
-  try {
-    if(!m.id){
-      throw new Error("Movimentação sem identificação na nuvem.");
+  if (indice !== -1) {
+    try {
+      if (!m.id) {
+        throw new Error("Movimentação sem identificação na nuvem.");
+      }
+
+      const { error } = await window.db
+        .from("transactions")
+        .delete()
+        .eq("id", m.id)
+        .eq("family_id", window.familyId);
+
+      if (error) throw error;
+
+      movimentacoes.splice(indice, 1);
+
+      localStorage.setItem(
+        "nossaFamiliaMovimentacoes",
+        JSON.stringify(movimentacoes)
+      );
+
+      atualizar();
+
+      alert("Movimentação excluída com sucesso!");
+
+    } catch (erro) {
+      alert("Erro ao excluir: " + erro.message);
     }
-
-    const { error } = await window.db
-      .from("transactions")
-      .delete()
-      .eq("id", m.id)
-      .eq("family_id", window.familyId);
-
-    if(error) throw error;
-
-    movimentacoes.splice(indice, 1);
-
-    localStorage.setItem(
-      "nossaFamiliaMovimentacoes",
-      JSON.stringify(movimentacoes)
-    );
-
-    atualizar();
-
-    alert("Movimentação excluída com sucesso!");
-
-  } catch(erro) {
-    alert("Erro ao excluir: " + erro.message);
-  } 
-}
-  });
+  }
+});
 
     info.append(nome,detalhes,document.createElement("br"),excluir);
     const lado = document.createElement("div");
