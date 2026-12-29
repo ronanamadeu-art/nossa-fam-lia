@@ -1371,6 +1371,7 @@ body {
 <script>
 
 async function selecionarAba(botao, aba) {
+  window.selecionarAba = selecionarAba;
   alert('JavaScript funcionando');
   document.querySelectorAll('#menuInferior button')
     .forEach(b => b.classList.remove('ativo'));
