@@ -1369,13 +1369,72 @@ body {
   </button>
 </nav>
 
-  
 <script>
-alert("MENU SIMPLES FUNCIONANDO");
-
 async function selecionarAba(botao, aba) {
-  alert("Aba clicada: " + aba);
+  document.querySelectorAll('#menuInferior button')
+    .forEach(b => b.classList.remove('ativo'));
+
+  botao.classList.add('ativo');
+
+  const inicio = document.getElementById('painelInicio');
+
+  let movimentos = document.getElementById('telaMovimentos');
+  let contas = document.getElementById('telaContas');
+  let cartoes = document.getElementById('telaCartoes');
+  let mais = document.getElementById('telaMais');
+
+  [inicio, movimentos, contas, cartoes, mais].forEach(tela => {
+    if (tela) tela.style.display = 'none';
+  });
+
+  if (aba === 'inicio') {
+    if (inicio) inicio.style.display = 'block';
+    return;
+  }
+
+  if (aba === 'movimentos') {
+    if (!movimentos) {
+      movimentos = document.createElement('div');
+      movimentos.id = 'telaMovimentos';
+      movimentos.style.padding = '20px';
+
+      movimentos.innerHTML = `
+        <h2>Movimentações</h2>
+        <p>Receitas e despesas da família</p>
+        <div id="listaMovimentos"></div>
+      `;
+
+      document.querySelector('main').after(movimentos);
+    }
+
+    movimentos.style.display = 'block';
+
+    const lista = document.getElementById('listaMovimentos');
+    lista.innerHTML = '';
+
+    movimentacoes.forEach(item => {
+      const linha = document.createElement('div');
+      linha.className = 'card';
+
+      const descricao = document.createElement('strong');
+      descricao.textContent = item.descricao || 'Movimentação';
+
+      const valor = document.createElement('p');
+      valor.textContent = dinheiro(item.valor);
+
+      const tipo = document.createElement('small');
+      tipo.textContent = item.tipo || '';
+
+      linha.append(descricao, valor, tipo);
+      lista.appendChild(linha);
+    });
+
+    return;
+  }
 }
+
+window.selecionarAba = selecionarAba;
 </script>
 </body>
 </html>
+
