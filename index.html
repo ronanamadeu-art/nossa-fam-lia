@@ -896,6 +896,100 @@ if (data.session) {
     return data;
   };
 
+// =====================================
+// GERAR VENCIMENTOS DAS CONTAS
+// =====================================
+
+window.gerarVencimentosContas = function(contas, pagamentos) {
+  const hoje = new Date();
+  hoje.setHours(0, 0, 0, 0);
+
+  const inicioMes = new Date(
+    hoje.getFullYear(),
+    hoje.getMonth(),
+    1
+  );
+
+  const fimPeriodo = new Date(
+    hoje.getFullYear(),
+    hoje.getMonth() + 2,
+    0
+  );
+
+  const resultados = [];
+
+  function formatarData(data) {
+    const ano = data.getFullYear();
+    const mes = String(data.getMonth() + 1).padStart(2, '0');
+    const dia = String(data.getDate()).padStart(2, '0');
+    return `${ano}-${mes}-${dia}`;
+  }
+
+  function criarData(ano, mes, dia) {
+    const ultimoDia = new Date(ano, mes + 1, 0).getDate();
+    return new Date(ano, mes, Math.min(dia, ultimoDia));
+  }
+
+  contas.filter(c => c.active).forEach(conta => {
+    const inicio = new Date(conta.start_date + 'T00:00:00');
+    const limite = conta.end_date
+      ? new Date(conta.end_date + 'T00:00:00')
+      : fimPeriodo;
+
+    if (conta.frequency === 'monthly') {
+      for (
+        let cursor = new Date(inicio.getFullYear(), inicio.getMonth(), 1);
+        cursor <= fimPeriodo && cursor <= limite;
+        cursor.setMonth(cursor.getMonth() + 1)
+      ) {
+        const vencimento = criarData(
+          cursor.getFullYear(),
+          cursor.getMonth(),
+          conta.due_day
+        );
+
+        if (vencimento >= inicio && vencimento >= inicioMes && vencimento <= fimPeriodo && vencimento <= limite) {
+          resultados.push({ ...conta, due_date: formatarData(vencimento) });
+        }
+      }
+    }
+
+    if (conta.frequency === 'yearly') {
+      for (let ano = inicio.getFullYear(); ano <= fimPeriodo.getFullYear(); ano++) {
+        const vencimento = criarData(
+          ano,
+          inicio.getMonth(),
+          conta.due_day
+        );
+
+        if (vencimento >= inicio && vencimento >= inicioMes && vencimento <= fimPeriodo && vencimento <= limite) {
+          resultados.push({ ...conta, due_date: formatarData(vencimento) });
+        }
+      }
+    }
+
+    if (conta.frequency === 'weekly') {
+      const vencimento = new Date(inicio);
+
+      while (vencimento < inicioMes) {
+        vencimento.setDate(vencimento.getDate() + 7);
+      }
+
+      while (vencimento <= fimPeriodo && vencimento <= limite) {
+        resultados.push({ ...conta, due_date: formatarData(vencimento) });
+        vencimento.setDate(vencimento.getDate() + 7);
+      }
+    }
+  });
+
+  return resultados.map(conta => ({
+    ...conta,
+    pago: pagamentos.some(p =>
+      p.recurring_bill_id === conta.id &&
+      p.due_date === conta.due_date
+    )
+  })).sort((a, b) => a.due_date.localeCompare(b.due_date));
+};
   // =====================================
   // HISTÓRICO E PAGAMENTO DE CONTAS
   // =====================================
