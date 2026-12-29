@@ -1662,6 +1662,56 @@ async function selecionarAba(botao, aba) {
           <h3>Cartões cadastrados</h3>
           <div id="listaCartoes">Carregando cartões...</div>
         </div>
+        
+<div class="card">
+  <h3>Nova compra</h3>
+
+  <form id="formNovaCompra">
+    <label>Cartão utilizado</label>
+    <select id="compraCartao" required>
+      <option value="">Selecione um cartão</option>
+    </select>
+
+    <label>Descrição da compra</label>
+    <input
+      id="compraDescricao"
+      placeholder="Ex.: Compra no supermercado"
+      required
+    >
+
+    <label>Valor total (R$)</label>
+    <input
+      id="compraValor"
+      type="number"
+      min="0.01"
+      step="0.01"
+      required
+    >
+
+    <label>Data da compra</label>
+    <input id="compraData" type="date" required>
+
+    <label>Quantidade de parcelas</label>
+    <select id="compraParcelas" required>
+      <option value="1">À vista (1x)</option>
+      <option value="2">2 parcelas</option>
+      <option value="3">3 parcelas</option>
+      <option value="4">4 parcelas</option>
+      <option value="5">5 parcelas</option>
+      <option value="6">6 parcelas</option>
+      <option value="7">7 parcelas</option>
+      <option value="8">8 parcelas</option>
+      <option value="9">9 parcelas</option>
+      <option value="10">10 parcelas</option>
+      <option value="11">11 parcelas</option>
+      <option value="12">12 parcelas</option>
+    </select>
+
+    <button type="submit" style="width:100%;margin-top:10px">
+      Registrar compra
+    </button>
+  </form>
+</div>
       `;
 
       document.querySelector('main').after(cartoes);
