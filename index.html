@@ -784,11 +784,13 @@ sairBotao.onclick = async () => {
     }));
 
     localStorage.setItem(
-      chave,
-      JSON.stringify(movimentacoes)
-    );
+  chave,
+  JSON.stringify(movimentacoes)
+);
 
-    window.atualizar();
+window.despesasCartao = await window.carregarDespesasCartao();
+
+window.atualizar();
 
     if (!document.body.contains(sairBotao)) {
       document.body.appendChild(sairBotao);
