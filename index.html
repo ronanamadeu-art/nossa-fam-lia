@@ -1886,7 +1886,17 @@ try {
     opcao.textContent = c.name;
     seletorCartao.appendChild(opcao);
   });
+const seletorFatura = document.getElementById('faturaCartao');
 
+seletorFatura.innerHTML =
+  '<option value="">Selecione um cartão</option>';
+
+ativos.forEach(c => {
+  const opcao = document.createElement('option');
+  opcao.value = c.id;
+  opcao.textContent = c.name;
+  seletorFatura.appendChild(opcao);
+});
   if (ativos.length === 0) {
     seletorCartao.innerHTML =
       '<option value="">Nenhum cartão ativo encontrado</option>';
@@ -1898,20 +1908,6 @@ try {
 
   alert('Erro ao carregar cartões: ' + erro.message);
 }
-
-seletorCartao.innerHTML =
-  '<option value="">Selecione um cartão</option>' +
-  cartoesDisponiveis
-    .filter(c => c.active)
-    .map(c => {
-      const nome = String(c.name)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
-
-      return `<option value="${c.id}">${nome}</option>`;
-    })
-    .join('');
 
 const formularioCompra = document.getElementById('formNovaCompra');
 
