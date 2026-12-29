@@ -1985,7 +1985,38 @@ seletorFatura.addEventListener('change', async function() {
         });
 
       bloco.appendChild(titulo);
-      bloco.appendChild(total);
+bloco.appendChild(total);
+
+const botaoPagar = document.createElement('button');
+botaoPagar.textContent = 'Marcar fatura como paga';
+
+botaoPagar.addEventListener('click', async function() {
+  const confirmar = confirm(
+    'Confirma o pagamento desta fatura de ' +
+    fatura.total.toLocaleString('pt-BR', {
+      style: 'currency',
+      currency: 'BRL'
+    }) + '?'
+  );
+
+  if (!confirmar) return;
+
+  try {
+    await window.registrarPagamentoFatura({
+      card_id: cardId,
+      statement_month: mes + '-01',
+      amount_paid: fatura.total,
+      paid_date: new Date().toLocaleDateString('en-CA')
+    });
+
+    alert('Pagamento registrado com sucesso!');
+
+  } catch (erro) {
+    alert('Erro ao registrar pagamento: ' + erro.message);
+  }
+});
+
+bloco.appendChild(botaoPagar);
 
       fatura.parcelas.forEach(parcela => {
         const item = document.createElement('p');
