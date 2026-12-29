@@ -948,6 +948,102 @@ if (data.session) {
     return data;
   };
 
+window.cadastrarCompraCartao = async function(compra) {
+  const { data: cartao, error: erroCartao } = await db
+    .from("credit_cards")
+    .select("*")
+    .eq("id", compra.card_id)
+    .eq("family_id", window.familyId)
+    .single();
+
+  if (erroCartao) throw erroCartao;
+  if (!cartao) throw new Error("Cartão não encontrado.");
+
+  const valorTotal = Number(compra.total_amount);
+  const quantidade = Number(compra.installments_count);
+
+  if (!Number.isFinite(valorTotal) || valorTotal <= 0) {
+    throw new Error("Informe um valor válido para a compra.");
+  }
+
+  if (!Number.isInteger(quantidade) || quantidade <= 0) {
+    throw new Error("Informe uma quantidade válida de parcelas.");
+  }
+
+  const dataCompra = new Date(compra.purchase_date + "T12:00:00");
+  const diaCompra = dataCompra.getDate();
+
+  const primeiraFatura = new Date(
+    dataCompra.getFullYear(),
+    dataCompra.getMonth(),
+    1
+  );
+
+  if (diaCompra > Number(cartao.closing_day)) {
+    primeiraFatura.setMonth(primeiraFatura.getMonth() + 1);
+  }
+
+  const totalCentavos = Math.round(valorTotal * 100);
+  const valorBase = Math.floor(totalCentavos / quantidade);
+  const resto = totalCentavos % quantidade;
+
+  const parcelas = Array.from({ length: quantidade }, (_, i) => {
+    const valorCentavos = valorBase + (i < resto ? 1 : 0);
+
+    const mesFatura = new Date(
+      primeiraFatura.getFullYear(),
+      primeiraFatura.getMonth() + i,
+      1
+    );
+
+    return {
+      family_id: window.familyId,
+      installment_number: i + 1,
+      amount: valorCentavos / 100,
+      statement_month: mesFatura.toISOString().slice(0, 10),
+      status: "open"
+    };
+  });
+
+  const { data: novaCompra, error: erroCompra } = await db
+    .from("card_purchases")
+    .insert({
+      family_id: window.familyId,
+      card_id: compra.card_id,
+      created_by: window.userId,
+      description: compra.description,
+      total_amount: valorTotal,
+      purchase_date: compra.purchase_date,
+      installments_count: quantidade,
+      category_id: compra.category_id || null
+    })
+    .select()
+    .single();
+
+  if (erroCompra) throw erroCompra;
+
+  const parcelasComCompra = parcelas.map(parcela => ({
+    ...parcela,
+    purchase_id: novaCompra.id
+  }));
+
+  const { error: erroParcelas } = await db
+    .from("card_installments")
+    .insert(parcelasComCompra);
+
+  if (erroParcelas) {
+    await db
+      .from("card_purchases")
+      .delete()
+      .eq("id", novaCompra.id)
+      .eq("family_id", window.familyId);
+
+    throw erroParcelas;
+  }
+
+  return novaCompra;
+};
+
 // =====================================
 // GERAR VENCIMENTOS DAS CONTAS
 // =====================================
