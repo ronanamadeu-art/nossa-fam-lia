@@ -1078,19 +1078,30 @@ window.atualizarPainelVencimentos = async function() {
     <p><strong>Pagamentos registrados:</strong> ${pagamentos.length}</p>
   `;
 
-  if (!vencimentos.length) {
-    lista.innerHTML = '<p>Nenhum vencimento no período.</p>';
-  } else {
-    lista.innerHTML = vencimentos.map(v => `
-      <div class="movimento">
-        <div>
-          <strong>${String(v.description).replace(/</g, '&lt;')}</strong>
-          <small>${formatarData(v.due_date)} · ${formatarValor(v.amount)}</small>
-          <small>${v.pago ? 'Paga' : v.due_date < dataHoje ? 'Vencida' : 'A vencer'}</small>
-        </div>
+  
+if (!vencimentos.length) {
+  lista.innerHTML = '<p>Nenhum vencimento no período.</p>';
+} else {
+  lista.innerHTML = vencimentos.map(v => `
+    <div class="movimento">
+      <div style="flex:1;min-width:0">
+        <strong>${String(v.description).replace(/</g, '&lt;')}</strong>
+        <small>${formatarData(v.due_date)} · ${formatarValor(v.amount)}</small>
+        <small>${v.pago ? 'Paga' : v.due_date < dataHoje ? 'Vencida' : 'A vencer'}</small>
       </div>
-    `).join('');
-  }
+
+      ${!v.pago ? `
+        <button
+          type="button"
+          data-pagar-conta="${v.id}"
+          data-vencimento="${v.due_date}"
+          style="padding:9px;font-size:12px">
+          Marcar como paga
+        </button>
+      ` : '<span style="color:#176044">✓ Paga</span>'}
+    </div>
+  `).join('');
+}
 
   if (!pagamentos.length) {
     historico.innerHTML = '<p>Nenhum pagamento registrado.</p>';
