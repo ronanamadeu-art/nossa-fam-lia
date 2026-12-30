@@ -478,6 +478,15 @@ const filtradas = [...filtradasManuais, ...filtradasCartao];
     gruposPessoa, despesas, "#3976a5"
   );
 
+  const relatorioCategoriasTela = document.getElementById("relatorioCategoriasTela");
+if (relatorioCategoriasTela) {
+  criarRelatorio(relatorioCategoriasTela, gruposCategoria, despesas);
+}
+
+const relatorioPessoasTela = document.getElementById("relatorioPessoasTela");
+if (relatorioPessoasTela) {
+  criarRelatorio(relatorioPessoasTela, gruposPessoa, despesas, "#3976a5");
+}
   const lista = document.getElementById("lista");
   lista.innerHTML = "";
 
