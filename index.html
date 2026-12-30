@@ -508,7 +508,7 @@ const filtradas = [...filtradasManuais, ...filtradasCartao];
       dinheiro(m.valor);
     valor.className = m.tipo === "receita" ? "verde" : "vermelho";
 if (m.origem !== "cartao") {
-    const excluir = document.createElement("button");
+    
     excluir.type = "button";
     excluir.className = "botao-excluir";
     excluir.textContent = "Excluir";
@@ -550,6 +550,7 @@ excluir.addEventListener("click", async () => {
   }
 });
 }
+    const excluir = document.createElement("button");
     if (m.origem !== "cartao") {
   info.append(nome, detalhes, document.createElement("br"), excluir);
 } else {
