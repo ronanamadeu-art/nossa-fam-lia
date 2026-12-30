@@ -550,7 +550,11 @@ excluir.addEventListener("click", async () => {
   }
 });
 
-    info.append(nome,detalhes,document.createElement("br"),excluir);
+    if (m.origem !== "cartao") {
+  info.append(nome, detalhes, document.createElement("br"), excluir);
+} else {
+  info.append(nome, detalhes, document.createElement("br"));
+    }
     const lado = document.createElement("div");
     lado.append(valor);
 
