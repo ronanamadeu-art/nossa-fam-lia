@@ -1559,6 +1559,32 @@ async function selecionarAba(botao, aba) {
     mais.style.display = 'block';
     return;
   }
+  if (aba === 'relatorios') {
+  if (!relatorios) {
+    relatorios = document.createElement('div');
+    relatorios.id = 'telaRelatorios';
+    relatorios.style.padding = '20px';
+
+    relatorios.innerHTML = `
+      <h2>Relatórios financeiros</h2>
+
+      <div class="card">
+        <h3>Despesas por categoria</h3>
+        <div id="relatorio"></div>
+      </div>
+
+      <div class="card">
+        <h3>Despesas por integrante</h3>
+        <div id="relatorioPessoas"></div>
+      </div>
+    `;
+
+    document.querySelector('main').after(relatorios);
+  }
+
+  relatorios.style.display = 'block';
+  return;
+  }
   if (aba === 'movimentos') {
     if (!movimentos) {
       movimentos = document.createElement('div');
