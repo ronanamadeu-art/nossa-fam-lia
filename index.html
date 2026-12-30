@@ -432,9 +432,15 @@ function criarRelatorio(elemento, grupos, total, cor="#268454"){
 function atualizar(){
   const mes = document.getElementById("mes").value;
 
-  const filtradas = movimentacoes.filter(m =>
-    m.data && m.data.startsWith(mes)
-  );
+  const filtradasManuais = movimentacoes.filter(m =>
+  m.data && m.data.startsWith(mes)
+);
+
+const filtradasCartao = (window.despesasCartao || []).filter(m =>
+  m.data && m.data.startsWith(mes)
+);
+
+const filtradas = [...filtradasManuais, ...filtradasCartao];
 
   const receitas = filtradas
     .filter(m => m.tipo === "receita")
