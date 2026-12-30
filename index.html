@@ -1134,8 +1134,8 @@ window.carregarFaturasCartao = async function(cardId) {
     .reduce((total, p) => total + Number(p.amount), 0);
 
   return utilizado;
-};
-  window.carregarDespesasCartao = async function() {
+};  
+window.carregarDespesasCartao = async function() {
   const { data, error } = await db
     .from("card_installments")
     .select(`
@@ -1153,37 +1153,16 @@ window.carregarFaturasCartao = async function(cardId) {
 
   if (error) throw error;
 
-  const parcelas = data || [];
-
-  const { data: pagamentos, error: erroPagamentos } = await db
-    .from("card_statement_payments")
-    .select("card_id, statement_month")
-    .eq("family_id", window.familyId);
-
-  if (erroPagamentos) throw erroPagamentos;
-
-  const mesesPagos = new Set(
-    (pagamentos || []).map(p =>
-      p.card_id + "|" + p.statement_month
-    )
-  );
-
-  return parcelas
-    .filter(p =>
-      p.status === "open" &&
-      !mesesPagos.has(
-        p.card_purchases.card_id + "|" + p.statement_month
-      )
-    )
-    .map(p => ({
-      id: "cartao-" + p.id,
-      descricao: p.card_purchases.description + " (Cartão)",
-      valor: Number(p.amount),
-      tipo: "despesa",
-      categoria: "Cartão de crédito",
-      responsavel: "",
-      data: p.statement_month
-    }));
+  return (data || []).map(p => ({
+    id: "cartao-" + p.id,
+    descricao: p.card_purchases.description + " (Cartão)",
+    valor: Number(p.amount),
+    tipo: "despesa",
+    categoria: "Cartão de crédito",
+    responsavel: "",
+    data: p.statement_month,
+    origem: "cartao"
+  }));
 };
 // =====================================
 // GERAR VENCIMENTOS DAS CONTAS
