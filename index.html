@@ -550,16 +550,57 @@ excluir.addEventListener("click", async () => {
   }
 });
 }
-    const excluir = document.createElement("button");
+  
     if (m.origem !== "cartao") {
-  info.append(nome, detalhes, document.createElement("br"), excluir);
-} else {
-  info.append(nome, detalhes, document.createElement("br"));
+      const excluir = document.createElement("button");
+      excluir.type = "button";
+      excluir.className = "botao-excluir";
+      excluir.textContent = "Excluir";
+
+      excluir.addEventListener("click", async () => {
+        if (!confirm("Deseja realmente excluir esta movimentação?")) return;
+
+        const indice = movimentacoes.indexOf(m);
+
+        if (indice !== -1) {
+          try {
+            if (!m.id) {
+              throw new Error("Movimentação sem identificação na nuvem.");
+            }
+
+            const { error } = await window.db
+              .from("transactions")
+              .delete()
+              .eq("id", m.id)
+              .eq("family_id", window.familyId);
+
+            if (error) throw error;
+
+            movimentacoes.splice(indice, 1);
+
+            localStorage.setItem(
+              "nossaFamiliaMovimentacoes",
+              JSON.stringify(movimentacoes)
+            );
+
+            atualizar();
+            alert("Movimentação excluída com sucesso!");
+
+          } catch (erro) {
+            alert("Erro ao excluir: " + erro.message);
+          }
+        }
+      });
+
+      info.append(nome, detalhes, document.createElement("br"), excluir);
+    } else {
+      info.append(nome, detalhes, document.createElement("br"));
     }
+
     const lado = document.createElement("div");
     lado.append(valor);
 
-    item.append(info,lado);
+    item.append(info, lado);
     lista.appendChild(item);
   });
 }
