@@ -1525,7 +1525,40 @@ async function selecionarAba(botao, aba) {
     if (inicio) inicio.style.display = 'block';
     return;
   }
+  if (aba === 'mais') {
+    if (!mais) {
+      mais = document.createElement('div');
+      mais.id = 'telaMais';
+      mais.style.padding = '20px';
 
+      mais.innerHTML = `
+        <h2>Mais opções</h2>
+
+        <div class="card">
+          <h3>🎯 Metas financeiras</h3>
+          <p>Organize os objetivos financeiros da família.</p>
+          <button type="button">Acessar metas</button>
+        </div>
+
+        <div class="card">
+          <h3>📊 Relatórios</h3>
+          <p>Acompanhe os resultados financeiros da família.</p>
+          <button type="button">Acessar relatórios</button>
+        </div>
+
+        <div class="card">
+          <h3>⚙️ Configurações</h3>
+          <p>Gerencie as preferências do aplicativo.</p>
+          <button type="button">Acessar configurações</button>
+        </div>
+      `;
+
+      document.querySelector('main').after(mais);
+    }
+
+    mais.style.display = 'block';
+    return;
+  }
   if (aba === 'movimentos') {
     if (!movimentos) {
       movimentos = document.createElement('div');
