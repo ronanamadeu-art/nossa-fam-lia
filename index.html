@@ -1599,6 +1599,16 @@ async function selecionarAba(botao, aba) {
 <div class="card">
   <h3>Resumo do período</h3>
 
+<div style="margin:12px 0;">
+  <label for="mesRelatorios">Selecionar mês:</label>
+  <input
+    type="month"
+    id="mesRelatorios"
+    onchange="document.getElementById('mes').value=this.value; window.atualizar();"
+    style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-top:6px;"
+  >
+</div>
+
   <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;">
 
     <div style="background:#e9f5ee;padding:16px;border-radius:12px;">
