@@ -453,6 +453,22 @@ const filtradas = [...filtradasManuais, ...filtradasCartao];
   document.getElementById("saldo").textContent = dinheiro(receitas-despesas);
   document.getElementById("receitas").textContent = dinheiro(receitas);
   document.getElementById("despesas").textContent = dinheiro(despesas);
+  const resumoReceitas = document.getElementById("resumoReceitasRel");
+const resumoDespesas = document.getElementById("resumoDespesasRel");
+const resumoSaldo = document.getElementById("resumoSaldoRel");
+
+if (resumoReceitas) {
+  resumoReceitas.textContent = dinheiro(receitas);
+}
+
+if (resumoDespesas) {
+  resumoDespesas.textContent = dinheiro(despesas);
+}
+
+if (resumoSaldo) {
+  resumoSaldo.textContent = dinheiro(receitas - despesas);
+  resumoSaldo.style.color = receitas - despesas >= 0 ? "#268454" : "#c44b4b";
+}
 
   const gruposCategoria = {};
   const gruposPessoa = {};
