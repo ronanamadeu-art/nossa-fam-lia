@@ -429,6 +429,67 @@ function criarRelatorio(elemento, grupos, total, cor="#268454"){
   });
 }
 
+function criarGraficoCategorias(grupos, total) {
+  const grafico = document.getElementById("graficoCategorias");
+  const legenda = document.getElementById("legendaCategorias");
+
+  if (!grafico || !legenda) return;
+
+  const categorias = Object.entries(grupos)
+    .filter(([nome, valor]) => Number(valor) > 0)
+    .sort((a, b) => b[1] - a[1]);
+
+  legenda.innerHTML = "";
+
+  const cores = [
+    "#176B45",
+    "#3D8B68",
+    "#75AE91",
+    "#A8CDB7",
+    "#D0E4D7",
+    "#3976A5",
+    "#719BC0",
+    "#B0C9DC",
+    "#D5A84D",
+    "#C47777"
+  ];
+
+  if (!categorias.length || total <= 0) {
+    grafico.style.background = "#e9ecef";
+    return;
+  }
+
+  let acumulado = 0;
+
+  const partes = categorias.map(([nome, valor], indice) => {
+    const percentual = Number(valor) / total * 100;
+    const inicio = acumulado;
+    acumulado += percentual;
+
+    const cor = cores[indice % cores.length];
+
+    const item = document.createElement("div");
+    item.style.cssText =
+      "display:flex;align-items:center;gap:9px;margin:10px 0;";
+
+    const marcador = document.createElement("span");
+    marcador.style.cssText =
+      `width:12px;height:12px;border-radius:3px;background:${cor};flex-shrink:0;`;
+
+    const texto = document.createElement("span");
+    texto.textContent =
+      `${nome} — ${percentual.toFixed(1).replace(".", ",")}% (${dinheiro(valor)})`;
+
+    item.append(marcador, texto);
+    legenda.appendChild(item);
+
+    return `${cor} ${inicio}% ${acumulado}%`;
+  });
+
+  grafico.style.background =
+    `conic-gradient(${partes.join(", ")})`;
+}
+
 function atualizar(){
   const mes = document.getElementById("mes").value;
 
