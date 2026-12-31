@@ -925,6 +925,18 @@ sairBotao.onclick = async () => {
 };
   async function mostrarAplicativo(user) {
   try {
+    const campoResponsavel = document.getElementById("responsavel");
+
+if (campoResponsavel) {
+  const email = (user.email || "").toLowerCase();
+
+  // Identifica o responsável pela conta conectada.
+  if (email === "SEU_EMAIL_CADASTRADO") {
+    campoResponsavel.value = "Ronan";
+  } else {
+    campoResponsavel.value = "Esposa";
+  }
+}
     const familyId = await prepararFamilia(user);
 
     window.db = db;
