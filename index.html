@@ -755,9 +755,7 @@ document.getElementById("formulario").addEventListener("submit", async function(
 
     if(consultaCategoria.error) throw consultaCategoria.error;
 
-    const resultado = await window.db
-      
-const responsavelSelecionado =
+    const responsavelSelecionado =
   document.getElementById("responsavel").value;
 
 const idsResponsaveis = {
@@ -767,20 +765,22 @@ const idsResponsaveis = {
 
 const responsavelId =
   idsResponsaveis[responsavelSelecionado] || window.userId;
-      .from("transactions")
-      .insert({
-        family_id: window.familyId,
-        created_by: window.userId,
-        responsible_user_id: responsavelId,
-        category_id: consultaCategoria.data?.id || null,
-        kind: tipo === "receita" ? "income" : "expense",
-        description: descricao,
-        amount: valor,
-        transaction_date: data,
-        payment_method: "other"
-      })
-      .select()
-      .single();
+
+const resultado = await window.db
+  .from("transactions")
+  .insert({
+    family_id: window.familyId,
+    created_by: window.userId,
+    responsible_user_id: responsavelId,
+    category_id: consultaCategoria.data?.id || null,
+    kind: tipo === "receita" ? "income" : "expense",
+    description: descricao,
+    amount: valor,
+    transaction_date: data,
+    payment_method: "other"
+  })
+  .select()
+  .single();
 
     if(resultado.error) throw resultado.error;
 
