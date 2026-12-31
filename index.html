@@ -432,6 +432,12 @@ function criarRelatorio(elemento, grupos, total, cor="#268454"){
 function atualizar(){
   const mes = document.getElementById("mes").value;
 
+  const seletorRelatorios = document.getElementById("mesRelatorios");
+
+  if (seletorRelatorios) {
+    seletorRelatorios.value = mes;
+  }
+
   const filtradasManuais = movimentacoes.filter(m =>
   m.data && m.data.startsWith(mes)
 );
