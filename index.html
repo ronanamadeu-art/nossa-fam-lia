@@ -1715,10 +1715,12 @@ async function selecionarAba(botao, aba) {
         <h2>Mais opções</h2>
 
         <div class="card">
-          <h3>🎯 Metas financeiras</h3>
-          <p>Organize os objetivos financeiros da família.</p>
-          <button type="button">Acessar metas</button>
-        </div>
+         <h3>🎯 Metas financeiras</h3>
+         <p>Organize os objetivos financeiros da família.</p>
+         <button type="button" onclick="selecionarAba(document.querySelector('#menuInferior button:last-child'), 'metas')">
+    Acessar metas
+  </button>
+</div>
 
         <div class="card">
           <h3>📊 Relatórios</h3>
