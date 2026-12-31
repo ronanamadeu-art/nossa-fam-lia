@@ -1575,17 +1575,43 @@ async function selecionarAba(botao, aba) {
     relatorios.style.padding = '20px';
 
     relatorios.innerHTML = `
-      <h2>Relatórios financeiros</h2>
+<div class="relatorios-header">
+  <h2>Relatórios financeiros</h2>
+  <p>Acompanhe a saúde financeira da família.</p>
+</div>
 
-      <div class="card">
-        <h3>Despesas por categoria</h3>
-        <div id="relatorioCategoriasTela"></div>
-      </div>
+<div class="card">
+  <h3>Resumo do período</h3>
 
-      <div class="card">
-        <h3>Despesas por integrante</h3>
-        <div id="relatorioPessoasTela"></div>
-      </div>
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;">
+
+    <div style="background:#e9f5ee;padding:16px;border-radius:12px;">
+      <small>Receitas</small>
+      <h3 id="resumoReceitasRel" style="color:#268454;">R$ 0,00</h3>
+    </div>
+
+    <div style="background:#fceeee;padding:16px;border-radius:12px;">
+      <small>Despesas</small>
+      <h3 id="resumoDespesasRel" style="color:#c44b4b;">R$ 0,00</h3>
+    </div>
+
+    <div style="background:#edf2f8;padding:16px;border-radius:12px;grid-column:1/-1;">
+      <small>Saldo do mês</small>
+      <h2 id="resumoSaldoRel">R$ 0,00</h2>
+    </div>
+
+  </div>
+</div>
+
+<div class="card">
+  <h3>Despesas por categoria</h3>
+  <div id="relatorioCategoriasTela"></div>
+</div>
+
+<div class="card">
+  <h3>Despesas por integrante</h3>
+  <div id="relatorioPessoasTela"></div>
+</div>
     `;
 
     document.querySelector('main').after(relatorios);
