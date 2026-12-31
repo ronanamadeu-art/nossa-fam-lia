@@ -1697,7 +1697,7 @@ async function selecionarAba(botao, aba) {
   let cartoes = document.getElementById('telaCartoes');
   let mais = document.getElementById('telaMais');
   let relatorios = document.getElementById('telaRelatorios');
-  [inicio, movimentos, contas, cartoes, mais, relatorios].forEach(tela => {
+  [inicio, movimentos, contas, cartoes, mais, relatorios, document.getElementById('telaMetas')].forEach(tela => {
     if (tela) tela.style.display = 'none';
   });
 
