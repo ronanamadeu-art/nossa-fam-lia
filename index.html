@@ -756,11 +756,22 @@ document.getElementById("formulario").addEventListener("submit", async function(
     if(consultaCategoria.error) throw consultaCategoria.error;
 
     const resultado = await window.db
+      
+const responsavelSelecionado =
+  document.getElementById("responsavel").value;
+
+const idsResponsaveis = {
+  "Ronan": "18991cbc-e4d8-4362-912c-759c984410e8",
+  "Luana": "406098d1-aa44-4faf-a3a7-bd27a5e9a7e6"
+};
+
+const responsavelId =
+  idsResponsaveis[responsavelSelecionado] || window.userId;
       .from("transactions")
       .insert({
         family_id: window.familyId,
         created_by: window.userId,
-        responsible_user_id: window.userId,
+        responsible_user_id: responsavelId,
         category_id: consultaCategoria.data?.id || null,
         kind: tipo === "receita" ? "income" : "expense",
         description: descricao,
