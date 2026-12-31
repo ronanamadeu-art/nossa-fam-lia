@@ -539,6 +539,7 @@ if (resumoSaldo) {
 
   const gruposCategoria = {};
   const gruposPessoa = {};
+  const totalPorPessoa = {};
 
   filtradas.filter(m => m.tipo === "despesa").forEach(m => {
     const categoria = m.categoria || "Sem categoria";
@@ -549,6 +550,9 @@ if (resumoSaldo) {
 
     gruposPessoa[pessoa] =
       (gruposPessoa[pessoa] || 0) + Number(m.valor);
+    
+    totalPorPessoa[pessoa] =
+  (totalPorPessoa[pessoa] || 0) + Number(m.valor);
   });
 
   criarRelatorio(
