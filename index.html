@@ -1741,6 +1741,49 @@ async function selecionarAba(botao, aba) {
     mais.style.display = 'block';
     return;
   }
+  if (aba === 'metas') {
+  let metas = document.getElementById('telaMetas');
+
+  if (!metas) {
+    metas = document.createElement('div');
+    metas.id = 'telaMetas';
+
+    metas.innerHTML = `
+      <div class="card">
+        <h2>🎯 Metas financeiras</h2>
+        <p>Planejem juntos os objetivos financeiros da família.</p>
+
+        <form id="formMeta">
+          <label>Nome da meta</label>
+          <input type="text" id="nomeMeta" placeholder="Ex.: Viagem em família" required>
+
+          <label>Valor desejado (R$)</label>
+          <input type="number" id="valorMeta" min="0.01" step="0.01" placeholder="Ex.: 10000" required>
+
+          <label>Valor já guardado (R$)</label>
+          <input type="number" id="guardadoMeta" min="0" step="0.01" value="0">
+
+          <label>Data prevista</label>
+          <input type="date" id="dataMeta">
+
+          <button type="submit">Cadastrar meta</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Minhas metas</h3>
+        <div id="listaMetas">
+          <p>Nenhuma meta cadastrada ainda.</p>
+        </div>
+      </div>
+    `;
+
+    document.querySelector('main').appendChild(metas);
+  }
+
+  metas.style.display = 'block';
+  return;
+  }
   if (aba === 'relatorios') {
   if (!relatorios) {
     relatorios = document.createElement('div');
