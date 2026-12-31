@@ -490,6 +490,61 @@ function criarGraficoCategorias(grupos, total) {
     `conic-gradient(${partes.join(", ")})`;
 }
 
+function criarResumoPessoas(grupos, total) {
+  const elemento = document.getElementById("resumoPessoasTela");
+
+  if (!elemento) return;
+
+  elemento.innerHTML = "";
+
+  const pessoas = Object.entries(grupos)
+    .filter(([nome, valor]) => Number(valor) > 0)
+    .sort((a, b) => b[1] - a[1]);
+
+  if (!pessoas.length) {
+    elemento.textContent = "Nenhuma despesa registrada neste mês.";
+    return;
+  }
+
+  pessoas.forEach(([nome, valor]) => {
+    const percentual = total > 0 ? valor / total * 100 : 0;
+
+    const card = document.createElement("div");
+    card.style.cssText =
+      "padding:14px;margin:10px 0;background:#f2f6f3;border-radius:12px;";
+
+    const topo = document.createElement("div");
+    topo.style.cssText =
+      "display:flex;justify-content:space-between;gap:10px;";
+
+    const titulo = document.createElement("strong");
+    titulo.textContent = nome;
+
+    const valorTexto = document.createElement("strong");
+    valorTexto.textContent = dinheiro(valor);
+
+    topo.append(titulo, valorTexto);
+
+    const barra = document.createElement("div");
+    barra.style.cssText =
+      "height:9px;background:#dce8df;border-radius:10px;margin-top:12px;overflow:hidden;";
+
+    const progresso = document.createElement("div");
+    progresso.style.cssText =
+      `height:100%;width:${percentual}%;background:#3976a5;border-radius:10px;`;
+
+    barra.appendChild(progresso);
+
+    const legenda = document.createElement("small");
+    legenda.style.cssText = "display:block;margin-top:7px;color:#65736a;";
+    legenda.textContent =
+      `${percentual.toFixed(1).replace(".", ",")}% das despesas familiares`;
+
+    card.append(topo, barra, legenda);
+    elemento.appendChild(card);
+  });
+}
+
 function atualizar(){
   const mes = document.getElementById("mes").value;
 
