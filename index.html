@@ -1922,28 +1922,50 @@ async function selecionarAba(botao, aba) {
           botao.textContent = 'Atualizar valor guardado';
 
           botao.addEventListener('click', async function() {
-            const novoValor = prompt(
-              'Informe o valor total já guardado:',
-              guardado.toFixed(2)
-            );
+  const novoNome = prompt('Nome da meta:', meta.name);
+  if (novoNome === null) return;
 
-            if (novoValor === null) return;
+  const novoObjetivo = prompt(
+    'Valor desejado (R$):',
+    Number(meta.target_amount).toFixed(2)
+  );
+  if (novoObjetivo === null) return;
 
-            const valor = Number(novoValor.replace(',', '.'));
+  const novoGuardado = prompt(
+    'Valor já guardado (R$):',
+    Number(meta.saved_amount).toFixed(2)
+  );
+  if (novoGuardado === null) return;
 
-            if (!Number.isFinite(valor) || valor < 0) {
-              alert('Informe um valor válido.');
-              return;
-            }
+  const novaData = prompt(
+    'Data prevista (AAAA-MM-DD): deixe em branco para remover',
+    meta.target_date || ''
+  );
+  if (novaData === null) return;
 
-            try {
-              await window.atualizarMeta(meta.id, valor);
-              await window.atualizarListaMetas();
-              alert('Meta atualizada com sucesso!');
-            } catch (erro) {
-              alert('Erro ao atualizar meta: ' + erro.message);
-            }
-          });
+  const objetivo = Number(novoObjetivo.replace(',', '.'));
+  const guardado = Number(novoGuardado.replace(',', '.'));
+
+  if (!novoNome.trim() || !Number.isFinite(objetivo) ||
+      objetivo <= 0 || !Number.isFinite(guardado) || guardado < 0) {
+    alert('Confira o nome e os valores informados.');
+    return;
+  }
+
+  try {
+    await window.atualizarMeta(meta.id, {
+      name: novoNome.trim(),
+      target_amount: objetivo,
+      saved_amount: guardado,
+      target_date: novaData.trim() || null
+    });
+
+    await window.atualizarListaMetas();
+    alert('Meta atualizada com sucesso!');
+  } catch (erro) {
+    alert('Erro ao atualizar meta: ' + erro.message);
+  }
+});
 
           card.append(
             titulo,
