@@ -1077,7 +1077,56 @@ window.atualizar();
 
     return data;
   };
+  
+window.carregarMetas = async function() {
+  const { data, error } = await db
+    .from("financial_goals")
+    .select("*")
+    .eq("family_id", window.familyId)
+    .eq("active", true)
+    .order("created_at", { ascending: false });
 
+  if (error) throw error;
+
+  return data || [];
+};
+
+window.cadastrarMeta = async function(meta) {
+  const { data, error } = await db
+    .from("financial_goals")
+    .insert({
+      family_id: window.familyId,
+      created_by: window.userId,
+      name: meta.name,
+      target_amount: Number(meta.target_amount),
+      saved_amount: Number(meta.saved_amount || 0),
+      target_date: meta.target_date || null,
+      active: true
+    })
+    .select()
+    .single();
+
+  if (error) throw error;
+
+  return data;
+};
+
+window.atualizarMeta = async function(id, valor) {
+  const { data, error } = await db
+    .from("financial_goals")
+    .update({
+      saved_amount: Number(valor)
+    })
+    .eq("id", id)
+    .eq("family_id", window.familyId)
+    .select()
+    .single();
+
+  if (error) throw error;
+
+  return data;
+};
+  
   // =====================================
   // MÓDULO DE CARTÕES DE CRÉDITO
   // =====================================
