@@ -1796,6 +1796,7 @@ async function selecionarAba(botao, aba) {
   if (!metas) {
     metas = document.createElement('div');
     metas.id = 'telaMetas';
+    metas.style.padding = '20px';
 
     metas.innerHTML = `
       <div class="card">
@@ -1804,13 +1805,16 @@ async function selecionarAba(botao, aba) {
 
         <form id="formMeta">
           <label>Nome da meta</label>
-          <input type="text" id="nomeMeta" placeholder="Ex.: Viagem em família" required>
+          <input type="text" id="nomeMeta"
+            placeholder="Ex.: Viagem em família" required>
 
           <label>Valor desejado (R$)</label>
-          <input type="number" id="valorMeta" min="0.01" step="0.01" placeholder="Ex.: 10000" required>
+          <input type="number" id="valorMeta"
+            min="0.01" step="0.01" required>
 
           <label>Valor já guardado (R$)</label>
-          <input type="number" id="guardadoMeta" min="0" step="0.01" value="0">
+          <input type="number" id="guardadoMeta"
+            min="0" step="0.01" value="0">
 
           <label>Data prevista</label>
           <input type="date" id="dataMeta">
@@ -1822,15 +1826,144 @@ async function selecionarAba(botao, aba) {
       <div class="card">
         <h3>Minhas metas</h3>
         <div id="listaMetas">
-          <p>Nenhuma meta cadastrada ainda.</p>
+          <p>Carregando metas...</p>
         </div>
       </div>
     `;
 
     document.querySelector('main').after(metas);
+
+    document.getElementById('formMeta')
+      .addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        const botao = this.querySelector('button');
+        botao.disabled = true;
+
+        try {
+          await window.cadastrarMeta({
+            name: document.getElementById('nomeMeta').value.trim(),
+            target_amount: document.getElementById('valorMeta').value,
+            saved_amount: document.getElementById('guardadoMeta').value,
+            target_date: document.getElementById('dataMeta').value
+          });
+
+          this.reset();
+          document.getElementById('guardadoMeta').value = 0;
+
+          await window.atualizarListaMetas();
+
+          alert('Meta cadastrada com sucesso!');
+        } catch (erro) {
+          alert('Erro ao cadastrar meta: ' + erro.message);
+        } finally {
+          botao.disabled = false;
+        }
+      });
+
+    window.atualizarListaMetas = async function() {
+      const lista = document.getElementById('listaMetas');
+
+      try {
+        const dados = await window.carregarMetas();
+
+        lista.innerHTML = '';
+
+        if (!dados.length) {
+          lista.textContent = 'Nenhuma meta cadastrada ainda.';
+          return;
+        }
+
+        dados.forEach(meta => {
+          const desejado = Number(meta.target_amount);
+          const guardado = Number(meta.saved_amount);
+          const percentual = Math.min(
+            100,
+            Math.max(0, guardado / desejado * 100)
+          );
+
+          const card = document.createElement('div');
+          card.className = 'card';
+
+          const titulo = document.createElement('h3');
+          titulo.textContent = meta.name;
+
+          const valores = document.createElement('p');
+          valores.textContent =
+            'Guardado: ' + dinheiro(guardado) +
+            ' de ' + dinheiro(desejado);
+
+          const barra = document.createElement('div');
+          barra.style.cssText =
+            'height:12px;background:#e5e5e5;border-radius:10px;overflow:hidden;';
+
+          const progresso = document.createElement('div');
+          progresso.style.cssText =
+            'height:100%;width:' + percentual +
+            '%;background:#268454;border-radius:10px;';
+
+          barra.appendChild(progresso);
+
+          const porcentagem = document.createElement('p');
+          porcentagem.textContent =
+            percentual.toFixed(1).replace('.', ',') + '% concluído';
+
+          const previsao = document.createElement('small');
+          previsao.textContent = meta.target_date
+            ? 'Previsão: ' + new Date(meta.target_date + 'T12:00:00')
+                .toLocaleDateString('pt-BR')
+            : 'Sem data prevista';
+
+          const botao = document.createElement('button');
+          botao.type = 'button';
+          botao.textContent = 'Atualizar valor guardado';
+
+          botao.addEventListener('click', async function() {
+            const novoValor = prompt(
+              'Informe o valor total já guardado:',
+              guardado.toFixed(2)
+            );
+
+            if (novoValor === null) return;
+
+            const valor = Number(novoValor.replace(',', '.'));
+
+            if (!Number.isFinite(valor) || valor < 0) {
+              alert('Informe um valor válido.');
+              return;
+            }
+
+            try {
+              await window.atualizarMeta(meta.id, valor);
+              await window.atualizarListaMetas();
+              alert('Meta atualizada com sucesso!');
+            } catch (erro) {
+              alert('Erro ao atualizar meta: ' + erro.message);
+            }
+          });
+
+          card.append(
+            titulo,
+            valores,
+            barra,
+            porcentagem,
+            previsao,
+            botao
+          );
+
+          lista.appendChild(card);
+        });
+
+      } catch (erro) {
+        lista.textContent = 'Erro ao carregar metas: ' + erro.message;
+      }
+    };
   }
 
   metas.style.display = 'block';
+
+  await window.atualizarListaMetas();
+
   return;
   }
   if (aba === 'relatorios') {
