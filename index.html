@@ -1111,11 +1111,14 @@ window.cadastrarMeta = async function(meta) {
   return data;
 };
 
-window.atualizarMeta = async function(id, valor) {
+window.atualizarMeta = async function(id, meta) {
   const { data, error } = await db
     .from("financial_goals")
     .update({
-      saved_amount: Number(valor)
+      name: meta.name,
+      target_amount: Number(meta.target_amount),
+      saved_amount: Number(meta.saved_amount),
+      target_date: meta.target_date || null
     })
     .eq("id", id)
     .eq("family_id", window.familyId)
